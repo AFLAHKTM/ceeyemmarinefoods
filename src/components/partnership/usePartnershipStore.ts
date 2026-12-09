@@ -418,6 +418,20 @@ export function usePartnershipStore(portalMode: PortalMode = 'both') {
     [role, commitState, showAlert]
   );
 
+  const deleteDailyReport = useCallback(
+    (reportId: string) => {
+      if (role !== 'founder') {
+        showAlert('Only the Founder can delete daily reports.');
+        return;
+      }
+      commitState((prev) => ({
+        ...prev,
+        dailyReports: prev.dailyReports.filter((r) => r.id !== reportId),
+      }));
+    },
+    [role, commitState, showAlert]
+  );
+
   // ── Task Management ──────────────────────────────────────────────────────────
   const addTask = useCallback(
     (
@@ -768,6 +782,54 @@ export function usePartnershipStore(portalMode: PortalMode = 'both') {
     [role, commitState, showAlert]
   );
 
+  const deleteRetailer = useCallback(
+    (retailerId: string) => {
+      if (role !== 'founder') {
+        showAlert('Only the Founder can delete shop records.');
+        return;
+      }
+      commitState((prev) => ({
+        ...prev,
+        retailers: prev.retailers.filter((r) => r.id !== retailerId),
+      }));
+    },
+    [role, commitState, showAlert]
+  );
+
+  const deleteRetailerOrder = useCallback(
+    (retailerId: string, orderId: string) => {
+      if (role !== 'founder') {
+        showAlert('Only the Founder can delete order records.');
+        return;
+      }
+      commitState((prev) => ({
+        ...prev,
+        retailers: prev.retailers.map((r) => {
+          if (r.id !== retailerId) return r;
+          const orders = r.orders.filter((o) => o.id !== orderId);
+          const totalOrderValue = orders.reduce((s, o) => s + o.amount, 0);
+          const paidAmount = orders.reduce((s, o) => s + o.paidAmount, 0);
+          const overallPaymentStatus: PaymentStatus =
+            paidAmount >= totalOrderValue && totalOrderValue > 0
+              ? 'Paid'
+              : paidAmount > 0
+              ? 'Partial'
+              : 'Unpaid';
+          return {
+            ...r,
+            orders,
+            totalOrderValue,
+            paidAmount,
+            paymentStatus: overallPaymentStatus,
+            repeatOrdersCount: Math.max(0, orders.length - 1),
+            updatedAt: new Date().toISOString(),
+          };
+        }),
+      }));
+    },
+    [role, commitState, showAlert]
+  );
+
   // ── Expenses & Capital (Strict Immutability Once Approved) ───────────────────
   const addExpense = useCallback(
     (payload: Omit<ExpenseRecord, 'id' | 'submittedBy' | 'approvalStatus'>) => {
@@ -1004,6 +1066,7 @@ export function usePartnershipStore(portalMode: PortalMode = 'both') {
     updateConfig,
     submitDailyReport,
     reviewDailyReport,
+    deleteDailyReport,
     addTask,
     updateTaskProgress,
     reviewTask,
@@ -1014,6 +1077,8 @@ export function usePartnershipStore(portalMode: PortalMode = 'both') {
     addRetailerOrder,
     recordOrderPayment,
     approveOrderRecord,
+    deleteRetailer,
+    deleteRetailerOrder,
     addExpense,
     reviewExpense,
     deleteExpense,

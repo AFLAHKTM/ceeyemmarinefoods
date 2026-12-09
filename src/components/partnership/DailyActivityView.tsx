@@ -11,6 +11,7 @@ import {
   Edit3,
   Lock,
   CalendarCheck,
+  Trash2,
 } from 'lucide-react';
 import {
   AttendanceStatus,
@@ -45,6 +46,7 @@ interface Props {
     status: ReportReviewStatus,
     feedback?: string
   ) => void;
+  onDeleteReport?: (reportId: string) => void;
 }
 
 export const DailyActivityView: React.FC<Props> = ({
@@ -55,12 +57,14 @@ export const DailyActivityView: React.FC<Props> = ({
   onExternalHandled,
   onSubmitReport,
   onReviewReport,
+  onDeleteReport,
 }) => {
   const t = getErpTheme(isDark);
   const todayIso = getTodayIso();
 
   const [modalOpen, setModalOpen] = useState(false);
   const [statusFilter, setStatusFilter] = useState<'all' | ReportReviewStatus>('all');
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [questionTargetId, setQuestionTargetId] = useState<string | null>(null);
   const [questionMode, setQuestionMode] = useState<'clarification_requested' | 'rejected'>(
     'clarification_requested'
@@ -359,6 +363,31 @@ export const DailyActivityView: React.FC<Props> = ({
                       >
                         Edit
                       </button>
+                    )}
+                    {role === 'founder' && onDeleteReport && (
+                      confirmDeleteId === report.id ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onDeleteReport(report.id);
+                            setConfirmDeleteId(null);
+                          }}
+                          className="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-600 text-white"
+                        >
+                          Confirm Delete
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteId(report.id)}
+                          title="Delete report"
+                          className={`p-1.5 rounded-xl ${
+                            isDark ? 'hover:bg-rose-500/20 text-rose-400' : 'hover:bg-rose-50 text-rose-600'
+                          }`}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )
                     )}
                   </div>
                 </div>

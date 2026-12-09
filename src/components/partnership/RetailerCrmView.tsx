@@ -11,6 +11,7 @@ import {
   ShieldAlert,
   Lock,
   IndianRupee,
+  Trash2,
 } from 'lucide-react';
 import {
   LeadStage,
@@ -79,6 +80,8 @@ interface Props {
     mode: PaymentMode
   ) => void;
   onApproveOrder: (retailerId: string, orderId: string) => void;
+  onDeleteRetailer?: (retailerId: string) => void;
+  onDeleteOrder?: (retailerId: string, orderId: string) => void;
 }
 
 export const RetailerCrmView: React.FC<Props> = ({
@@ -92,6 +95,8 @@ export const RetailerCrmView: React.FC<Props> = ({
   onAddOrder,
   onRecordPayment,
   onApproveOrder,
+  onDeleteRetailer,
+  onDeleteOrder,
 }) => {
   const t = getErpTheme(isDark);
   const todayIso = getTodayIso();
@@ -100,6 +105,7 @@ export const RetailerCrmView: React.FC<Props> = ({
   const [orderModalShop, setOrderModalShop] = useState<RetailerLead | null>(null);
   const [visitModalShop, setVisitModalShop] = useState<RetailerLead | null>(null);
   const [detailShopId, setDetailShopId] = useState<string | null>(null);
+  const [confirmDeleteShopId, setConfirmDeleteShopId] = useState<string | null>(null);
 
   const [filterMode, setFilterMode] = useState<'all' | 'leads' | 'paying' | 'unpaid'>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -383,13 +389,40 @@ export const RetailerCrmView: React.FC<Props> = ({
                   </button>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => setDetailShopId(shop.id)}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold ${t.pillActive}`}
-                >
-                  Orders & History →
-                </button>
+                <div className="flex items-center gap-2">
+                  {role === 'founder' && onDeleteRetailer && (
+                    confirmDeleteShopId === shop.id ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onDeleteRetailer(shop.id);
+                          setConfirmDeleteShopId(null);
+                        }}
+                        className="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-600 text-white"
+                      >
+                        Confirm Delete
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteShopId(shop.id)}
+                        title="Delete shop"
+                        className={`p-1.5 rounded-xl ${
+                          isDark ? 'hover:bg-rose-500/20 text-rose-400' : 'hover:bg-rose-50 text-rose-600'
+                        }`}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    )
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setDetailShopId(shop.id)}
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold ${t.pillActive}`}
+                  >
+                    Orders & History →
+                  </button>
+                </div>
               </div>
             </div>
           );
@@ -722,6 +755,18 @@ export const RetailerCrmView: React.FC<Props> = ({
                               <span className={`flex items-center gap-1 ${t.incomeText}`}>
                                 <Lock className="w-3 h-3" /> Verified
                               </span>
+                            )}
+                            {role === 'founder' && onDeleteOrder && (
+                              <button
+                                type="button"
+                                onClick={() => onDeleteOrder(detailShop.id, ord.id)}
+                                title="Delete order"
+                                className={`p-1 rounded-lg ${
+                                  isDark ? 'hover:bg-rose-500/20 text-rose-400' : 'hover:bg-rose-50 text-rose-600'
+                                }`}
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
                             )}
                           </div>
                         </div>

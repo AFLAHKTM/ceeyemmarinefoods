@@ -472,6 +472,7 @@ export const PartnershipPortal: React.FC<{ portalMode?: PortalMode }> = ({
               onExternalHandled={() => setOpenNewReportSignal(false)}
               onSubmitReport={store.submitDailyReport}
               onReviewReport={store.reviewDailyReport}
+              onDeleteReport={store.deleteDailyReport}
             />
           )}
 
@@ -500,6 +501,8 @@ export const PartnershipPortal: React.FC<{ portalMode?: PortalMode }> = ({
               onAddOrder={store.addRetailerOrder}
               onRecordPayment={store.recordOrderPayment}
               onApproveOrder={store.approveOrderRecord}
+              onDeleteRetailer={store.deleteRetailer}
+              onDeleteOrder={store.deleteRetailerOrder}
             />
           )}
 
