@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { ref, onValue, set } from 'firebase/database';
 import {
   CapitalContribution,
+  CategoryEvaluation,
   DailyReport,
   EvaluationCategoryKey,
   EvaluationConfig,
@@ -53,7 +54,36 @@ function normalizeRemoteState(remote: Partial<PartnershipState> | null): Partner
   if (!remote || !remote.config) return blank;
 
   const defaultCats = createDefaultCategories();
-  const evaluations = { ...defaultCats, ...(remote.evaluations || {}) };
+  const remoteEvals = (remote.evaluations || {}) as Partial<
+    Record<EvaluationCategoryKey, Partial<CategoryEvaluation>>
+  >;
+  const evaluations = { ...defaultCats };
+  (Object.keys(defaultCats) as EvaluationCategoryKey[]).forEach((key) => {
+    const defCat = defaultCats[key];
+    const remCat = remoteEvals[key];
+    const remInds = Array.isArray(remCat?.indicators) ? remCat.indicators : [];
+    evaluations[key] = {
+      ...defCat,
+      ...(remCat || {}),
+      founderScore:
+        typeof remCat?.founderScore === 'number' && Number.isFinite(remCat.founderScore)
+          ? remCat.founderScore
+          : null,
+      writtenEvidence: remCat?.writtenEvidence || '',
+      indicators: defCat.indicators.map((defInd) => {
+        const match = remInds.find((ri) => ri && ri.key === defInd.key);
+        return {
+          ...defInd,
+          ...(match || {}),
+          founderScore:
+            typeof match?.founderScore === 'number' && Number.isFinite(match.founderScore)
+              ? match.founderScore
+              : null,
+          note: match?.note || '',
+        };
+      }),
+    };
+  });
 
   return {
     config: {

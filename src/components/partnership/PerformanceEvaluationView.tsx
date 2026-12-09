@@ -71,10 +71,13 @@ export const PerformanceEvaluationView: React.FC<Props> = ({
     >
   >(() => {
     const build = (key: EvaluationCategoryKey, fallbackAuto: number) => ({
-      founderScore: state.evaluations[key].founderScore ?? fallbackAuto,
-      hasFounderScore: state.evaluations[key].founderScore !== null,
-      writtenEvidence: state.evaluations[key].writtenEvidence,
-      indicators: state.evaluations[key].indicators,
+      founderScore:
+        typeof state.evaluations[key].founderScore === 'number'
+          ? state.evaluations[key].founderScore
+          : fallbackAuto,
+      hasFounderScore: typeof state.evaluations[key].founderScore === 'number',
+      writtenEvidence: state.evaluations[key].writtenEvidence || '',
+      indicators: state.evaluations[key].indicators || [],
     });
     return {
       commitment: build(

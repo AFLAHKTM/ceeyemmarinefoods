@@ -202,6 +202,7 @@ export function formatINR(amount: number): string {
 }
 
 function clampScore(val: number): number {
+  if (!Number.isFinite(val)) return 0;
   return Math.max(0, Math.min(100, Math.round(val)));
 }
 
@@ -555,21 +556,25 @@ export function computePartnershipMetrics(
   const categories: CategoryScoreBreakdown[] = categoryOrder.map((key) => {
     const evalItem: CategoryEvaluation = state.evaluations[key];
     const systemScore = systemScoresByKey[key];
+    const indicatorsList = Array.isArray(evalItem.indicators) ? evalItem.indicators : [];
     // If Founder scored individual indicators but not overall category, average them, else use founderScore
-    const scoredIndicators = evalItem.indicators.filter((i) => i.founderScore !== null);
-    const derivedFounderScore =
-      evalItem.founderScore !== null
-        ? evalItem.founderScore
-        : scoredIndicators.length > 0
-        ? Math.round(
-            scoredIndicators.reduce((s, i) => s + (i.founderScore || 0), 0) /
-              scoredIndicators.length
-          )
-        : null;
+    const scoredIndicators = indicatorsList.filter(
+      (i) => typeof i.founderScore === 'number' && Number.isFinite(i.founderScore)
+    );
+    const hasCatScore =
+      typeof evalItem.founderScore === 'number' && Number.isFinite(evalItem.founderScore);
+    const derivedFounderScore = hasCatScore
+      ? (evalItem.founderScore as number)
+      : scoredIndicators.length > 0
+      ? Math.round(
+          scoredIndicators.reduce((s, i) => s + (i.founderScore || 0), 0) /
+            scoredIndicators.length
+        )
+      : null;
 
     const effectiveScore =
       derivedFounderScore !== null
-        ? Math.round(derivedFounderScore * 0.7 + systemScore * 0.3)
+        ? clampScore(derivedFounderScore * 0.7 + systemScore * 0.3)
         : systemScore;
     const weightedContribution =
       Math.round(((effectiveScore * evalItem.weight) / 100) * 10) / 10;
@@ -582,13 +587,16 @@ export function computePartnershipMetrics(
       founderScore: derivedFounderScore,
       effectiveScore,
       weightedContribution,
-      writtenEvidence: evalItem.writtenEvidence,
-      indicatorMetrics: evalItem.indicators.map((ind) => ({
+      writtenEvidence: evalItem.writtenEvidence || '',
+      indicatorMetrics: indicatorsList.map((ind) => ({
         key: ind.key,
         label: ind.label,
         systemSignal: indicatorSignals[key][ind.key] || 'Tracked',
-        founderScore: ind.founderScore,
-        note: ind.note,
+        founderScore:
+          typeof ind.founderScore === 'number' && Number.isFinite(ind.founderScore)
+            ? ind.founderScore
+            : null,
+        note: ind.note || '',
       })),
     };
   });
