@@ -1,5 +1,13 @@
 import type { Metadata } from 'next';
+import { Manjari } from 'next/font/google';
 import { ReceiptView } from './ReceiptView';
+
+const manjari = Manjari({
+  subsets: ['malayalam'],
+  weight: ['400', '700'],
+  display: 'swap',
+  variable: '--receipt-malayalam-font',
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://ceeyemmarinefoods.vercel.app'),
@@ -18,5 +26,5 @@ export const metadata: Metadata = {
 };
 
 export default function ReceiptPage() {
-  return <ReceiptView />;
+  return <ReceiptView fontClassName={manjari.variable} />;
 }

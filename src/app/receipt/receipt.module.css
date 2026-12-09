@@ -34,3 +34,7 @@
     display: none;
   }
 }
+
+.paper :lang(ml) {
+  font-family: var(--receipt-malayalam-font), sans-serif;
+}

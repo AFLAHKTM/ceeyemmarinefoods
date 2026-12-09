@@ -11,7 +11,7 @@ import {
   type SharedReceipt,
 } from '../../components/erp/saleReceipt';
 
-export function ReceiptView() {
+export function ReceiptView({ fontClassName }: { fontClassName: string }) {
   const [receipt, setReceipt] = useState<SharedReceipt | null>();
   useEffect(() => {
     const loadReceipt = () => setReceipt(readSharedReceipt(window.location.hash));
@@ -25,7 +25,7 @@ export function ReceiptView() {
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-7 bg-[#183fe0] px-5 py-12 text-[#181f27] print:block print:min-h-0 print:bg-white print:p-0">
-      <article className={`${styles.paper} w-full max-w-sm bg-white px-5 py-7 sm:px-8 print:mx-auto print:max-w-md`}>
+      <article className={`${styles.paper} ${fontClassName} w-full max-w-sm bg-white px-5 py-7 sm:px-8 print:mx-auto print:max-w-md`}>
         <header className="pb-5 text-center">
           <p className="text-[11px] font-bold uppercase tracking-[0.16em]">Ceeyem Marine Foods</p>
           <h1 className="mt-2 text-3xl font-black uppercase tracking-[0.12em]">Receipt</h1>
@@ -35,27 +35,27 @@ export function ReceiptView() {
         {receipt ? (
           <>
             <dl className="space-y-2 border-y border-dashed border-slate-400 py-3 text-xs">
-              {[
-                ['Bill No. / ബിൽ നമ്പർ', receipt.invoiceNo],
-                ['Date / തീയതി', receiptDate.format(new Date(receipt.timestamp))],
-              ].map(([label, value]) => (
+              {([
+                ['Bill No.', 'ബിൽ നമ്പർ', receipt.invoiceNo],
+                ['Date', 'തീയതി', receiptDate.format(new Date(receipt.timestamp))],
+              ] as const).map(([label, translation, value]) => (
                 <div key={label} className="flex items-baseline justify-between gap-2">
-                  <dt>{label}</dt>
+                  <dt>{label} / <span lang="ml">{translation}</span></dt>
                   <dd className="min-w-0 break-words text-right font-mono font-semibold">{value}</dd>
                 </div>
               ))}
             </dl>
 
             <section className="border-b border-dashed border-slate-400 py-4">
-              <p className="break-words text-sm font-bold">{receipt.itemName}</p>
+              <p lang={/[\u0D00-\u0D7F]/.test(receipt.itemName) ? 'ml' : undefined} className="break-words text-sm font-bold">{receipt.itemName}</p>
               {itemTranslation && <p lang="ml" className="mt-0.5 text-xs text-slate-600">{itemTranslation}</p>}
               <dl className="mt-3 space-y-2 text-xs">
-                {[
-                  ['Quantity / അളവ്', `${receipt.quantity} ${receipt.unit === 'kg' ? 'kg / കിലോ' : 'pack / പാക്കറ്റ്'}`],
-                  ['Unit Price / യൂണിറ്റ് നിരക്ക്', `${receiptCurrency.format(receipt.rate)} / ${receipt.unit}`],
-                ].map(([label, value]) => (
+                {([
+                  ['Quantity', 'അളവ്', <>{receipt.quantity} {receipt.unit} / <span lang="ml">{receipt.unit === 'kg' ? 'കിലോ' : 'പാക്കറ്റ്'}</span></>],
+                  ['Unit Price', 'യൂണിറ്റ് നിരക്ക്', `${receiptCurrency.format(receipt.rate)} / ${receipt.unit}`],
+                ] as const).map(([label, translation, value]) => (
                   <div key={label} className="flex items-baseline gap-2">
-                    <dt>{label}</dt>
+                    <dt>{label} / <span lang="ml">{translation}</span></dt>
                     <dd className="flex flex-1 items-baseline gap-2 text-right font-medium tabular-nums">
                       <span aria-hidden="true" className="min-w-2 flex-1 border-b border-dotted border-slate-400" />
                       <span>{value}</span>
@@ -67,18 +67,20 @@ export function ReceiptView() {
 
             <section className="border-b border-dashed border-slate-400 py-4">
               <div className="flex items-baseline justify-between gap-2 font-bold">
-                <span className="text-sm">TOTAL / ആകെ തുക</span>
+                <span className="text-sm">TOTAL / <span lang="ml">ആകെ തുക</span></span>
                 <span className="font-mono text-xl tabular-nums">{total}</span>
               </div>
               <p className="mt-2 text-right text-xs text-slate-700">
                 {receipt.isPaid
-                  ? `Paid / പണം ലഭിച്ചു · ${receipt.paymentMode}${receipt.paymentMode === 'UPI' ? '' : ` / ${malayalamPaymentModes[receipt.paymentMode]}`}`
-                  : `Balance Due / അടയ്ക്കാനുള്ള തുക · ${total}`}
+                  ? <>Paid / <span lang="ml">പണം ലഭിച്ചു</span> · {receipt.paymentMode}
+                      {receipt.paymentMode !== 'UPI' && <> / <span lang="ml">{malayalamPaymentModes[receipt.paymentMode]}</span></>}
+                    </>
+                  : <>Balance Due / <span lang="ml">അടയ്ക്കാനുള്ള തുക</span> · {total}</>}
               </p>
             </section>
 
             <footer className="pt-4 text-center text-xs font-semibold">
-              Thank you! / നന്ദി!
+              Thank you! / <span lang="ml">നന്ദി!</span>
             </footer>
           </>
         ) : (
