@@ -122,10 +122,10 @@ export function ReceiptView({ fontClassName }: { fontClassName: string }) {
                   <span className="font-mono text-xl tabular-nums">{total}</span>
                 </div>
                 {receipt.isPaid ? (
-                  <div className="mt-2 flex min-h-7 items-center justify-end pl-28">
+                  <div className="mt-2 flex min-h-7 items-center justify-end pl-32">
                     <span
                       aria-hidden="true"
-                      className="absolute bottom-0 left-1 inline-flex translate-y-1/2 -rotate-[7deg] items-center rounded-md border-[3px] border-double border-current px-2 py-1 text-sm font-bold leading-none text-[#181f27] opacity-[0.16]"
+                      className="absolute bottom-[11px] left-1 inline-flex h-9 w-28 translate-y-1/2 -rotate-[7deg] items-center justify-center rounded-md border-[3px] border-double border-current text-[17px] font-bold leading-none text-[#181f27] opacity-[0.16]"
                     >
                       RECEIVED
                     </span>
