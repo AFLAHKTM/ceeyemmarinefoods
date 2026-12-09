@@ -45,6 +45,7 @@ export function ReceiptView({ fontClassName }: { fontClassName: string }) {
         format: [width, height],
         unit: 'px',
         hotfixes: ['px_scaling'],
+        compress: true,
       });
       pdf.setProperties({ title: `Ceeyem Marine Foods Receipt ${receipt.invoiceNo}` });
       pdf.addImage(image, 'PNG', 0, 0, width, height);
