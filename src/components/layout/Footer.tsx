@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight, Check, Instagram, Facebook, Twitter, Linkedin } from 'lucide-react';
+import { ArrowRight, Check, Instagram, Facebook } from 'lucide-react';
 import { useUI } from '../../context/UIContext';
 import { MaskedText } from '../motion/MaskedText';
 import { RollingText } from '../motion/RollingText';
@@ -209,24 +209,18 @@ export const Footer: React.FC = () => {
 
         {/* Bottom Socials & Telemetry */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-[11px] text-bucks-cream/50 uppercase">
-          <p>© {new Date().getFullYear()} CEEYME MARINE FOODS. ALL RIGHTS RESERVED.</p>
+          <p>© {new Date().getFullYear()} CEEYEM MARINE FOODS. ALL RIGHTS RESERVED.</p>
           <div className="flex items-center gap-6">
             <span>SMALL BATCH SEAFOOD</span>
             <span>•</span>
             <span>UNBROKEN -18°C GUARANTEE</span>
           </div>
           <div className="flex items-center gap-3">
-            <a href="https://instagram.com" target="_blank" rel="noreferrer" aria-label="Instagram" className="p-2 rounded-full border border-bucks-cream/20 hover:border-bucks-cream hover:text-white transition-colors">
+            <a href="https://instagram.com/ceeymemarine" target="_blank" rel="noreferrer" aria-label="Instagram" className="p-2 rounded-full border border-bucks-cream/20 hover:border-bucks-cream hover:text-white transition-colors">
               <Instagram className="w-3.5 h-3.5" />
             </a>
-            <a href="https://facebook.com" target="_blank" rel="noreferrer" aria-label="Facebook" className="p-2 rounded-full border border-bucks-cream/20 hover:border-bucks-cream hover:text-white transition-colors">
+            <a href="https://facebook.com/ceeymemarine" target="_blank" rel="noreferrer" aria-label="Facebook" className="p-2 rounded-full border border-bucks-cream/20 hover:border-bucks-cream hover:text-white transition-colors">
               <Facebook className="w-3.5 h-3.5" />
-            </a>
-            <a href="https://twitter.com" target="_blank" rel="noreferrer" aria-label="Twitter" className="p-2 rounded-full border border-bucks-cream/20 hover:border-bucks-cream hover:text-white transition-colors">
-              <Twitter className="w-3.5 h-3.5" />
-            </a>
-            <a href="https://linkedin.com" target="_blank" rel="noreferrer" aria-label="LinkedIn" className="p-2 rounded-full border border-bucks-cream/20 hover:border-bucks-cream hover:text-white transition-colors">
-              <Linkedin className="w-3.5 h-3.5" />
             </a>
           </div>
         </div>
