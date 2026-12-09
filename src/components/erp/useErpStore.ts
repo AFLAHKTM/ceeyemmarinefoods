@@ -12,7 +12,7 @@ import {
   CashCategory,
   TimeframeFilter,
 } from '../../types/erp';
-import { INITIAL_ERP_STATE, DEFAULT_PACKET_ITEMS } from '../../data/erp';
+import { INITIAL_ERP_STATE, LEGACY_DEMO_ITEM_IDS } from '../../data/erp';
 import { getRealtimeDb } from '../../lib/firebase';
 
 const LEGACY_STORAGE_KEY = 'seayem_retail_erp_v1';
@@ -108,40 +108,24 @@ export function useErpStore() {
   useEffect(() => {
     let initialState = INITIAL_ERP_STATE;
     try {
-      const rawV2 = localStorage.getItem(STORAGE_KEY);
-      if (rawV2) {
-        const parsed = JSON.parse(rawV2) as ErpState;
-        if (parsed && Array.isArray(parsed.sales) && Array.isArray(parsed.cashbook)) {
-          const hasPackets = parsed.inventory?.some((item) => item.unit === 'pack');
+      const raw = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LEGACY_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Partial<ErpState> | null;
+        if (parsed) {
           initialState = {
-            ...parsed,
-            inventory: hasPackets
-              ? parsed.inventory
-              : [...(parsed.inventory || []), ...DEFAULT_PACKET_ITEMS],
+            shopName: parsed.shopName || INITIAL_ERP_STATE.shopName,
+            wholesaleShopName: parsed.wholesaleShopName || INITIAL_ERP_STATE.wholesaleShopName,
+            inventory: Array.isArray(parsed.inventory)
+              ? parsed.inventory.filter((item) => !LEGACY_DEMO_ITEM_IDS.has(item.id))
+              : [],
+            sales: Array.isArray(parsed.sales) ? parsed.sales : [],
+            purchases: Array.isArray(parsed.purchases) ? parsed.purchases : [],
+            cashbook: Array.isArray(parsed.cashbook) ? parsed.cashbook : [],
           };
-        }
-      } else {
-        const rawV1 = localStorage.getItem(LEGACY_STORAGE_KEY);
-        if (rawV1) {
-          const parsedV1 = JSON.parse(rawV1) as ErpState;
-          if (parsedV1 && Array.isArray(parsedV1.inventory)) {
-            const hasPackets = parsedV1.inventory.some((item) => item.unit === 'pack');
-            initialState = {
-              ...INITIAL_ERP_STATE,
-              shopName: parsedV1.shopName || INITIAL_ERP_STATE.shopName,
-              wholesaleShopName: parsedV1.wholesaleShopName || INITIAL_ERP_STATE.wholesaleShopName,
-              inventory: hasPackets
-                ? parsedV1.inventory
-                : [...parsedV1.inventory, ...DEFAULT_PACKET_ITEMS],
-              sales: [],
-              purchases: [],
-              cashbook: [],
-            };
-          }
         }
       }
     } catch {
-      // Fallback to initial seed state if localStorage is unavailable or malformed
+      // Fallback to initial state if localStorage is unavailable or malformed
     }
 
     stateRef.current = initialState;
@@ -227,6 +211,7 @@ export function useErpStore() {
       rate: number;
       finalTotal?: number;
       customerName: string;
+      customerPhone?: string;
       paymentMode: PaymentMode;
     }) => {
       const id = `sale-${Date.now()}`;
@@ -248,6 +233,7 @@ export function useErpStore() {
         rate: payload.rate,
         total,
         customerName: payload.customerName.trim() || 'Roadside Customer',
+        customerPhone: payload.customerPhone,
         paymentMode: payload.paymentMode,
         isPaid,
         timestamp,
@@ -276,6 +262,7 @@ export function useErpStore() {
         sales: [newSale, ...prev.sales],
         cashbook: newCash ? [newCash, ...prev.cashbook] : prev.cashbook,
       }));
+      return newSale;
     },
     [commitAndSync]
   );
@@ -583,10 +570,6 @@ export function useErpStore() {
     [commitAndSync]
   );
 
-  const resetDemoData = useCallback(() => {
-    commitAndSync(() => INITIAL_ERP_STATE);
-  }, [commitAndSync]);
-
   return {
     state,
     isHydrated,
@@ -603,6 +586,5 @@ export function useErpStore() {
     addInventoryItem,
     updateInventoryItem,
     deleteInventoryItem,
-    resetDemoData,
   };
 }

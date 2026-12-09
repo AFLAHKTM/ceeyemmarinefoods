@@ -1,0 +1,40 @@
+.paper {
+  position: relative;
+  filter: drop-shadow(0 10px 18px rgb(0 0 0 / 16%));
+}
+
+.paper::before,
+.paper::after {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 8px;
+  content: '';
+  background-size: 16px 8px;
+}
+
+.paper::before {
+  bottom: 100%;
+  background-image: conic-gradient(from 135deg at 50% 0, white 90deg, transparent 0);
+}
+
+.paper::after {
+  top: 100%;
+  background-image: conic-gradient(from 315deg at 50% 100%, white 90deg, transparent 0);
+}
+
+@media print {
+  .paper {
+    filter: none;
+    break-inside: avoid;
+  }
+
+  .paper::before,
+  .paper::after {
+    display: none;
+  }
+}
+
+.paper :lang(ml) {
+  font-family: var(--receipt-malayalam-font), sans-serif;
+}

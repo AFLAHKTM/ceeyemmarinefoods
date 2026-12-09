@@ -7,17 +7,18 @@ import { useUI } from '../../context/UIContext';
 
 export const BrandLoader: React.FC = () => {
   const pathname = usePathname();
-  const isErp =
+  const skipLoader =
     pathname?.startsWith('/erp') ||
     pathname?.startsWith('/partnership') ||
     pathname?.startsWith('/founder') ||
-    pathname?.startsWith('/partner');
-  const [isLoading, setIsLoading] = useState(!isErp);
+    pathname?.startsWith('/partner') ||
+    pathname === '/receipt';
+  const [isLoading, setIsLoading] = useState(!skipLoader);
   const [count, setCount] = useState(0);
   const { setIsSiteLoaded } = useUI();
 
   useEffect(() => {
-    if (isErp) {
+    if (skipLoader) {
       setIsLoading(false);
       setIsSiteLoaded(true);
       return;
@@ -47,9 +48,9 @@ export const BrandLoader: React.FC = () => {
     }, intervalTime);
 
     return () => clearInterval(timer);
-  }, [isErp, setIsSiteLoaded]);
+  }, [skipLoader, setIsSiteLoaded]);
 
-  if (isErp) return null;
+  if (skipLoader) return null;
 
   return (
     <AnimatePresence>

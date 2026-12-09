@@ -9,7 +9,6 @@ import {
   Anchor,
   BookOpen,
   Boxes,
-  RotateCcw,
   ArrowLeft,
   Plus,
   Search,
@@ -80,7 +79,6 @@ export const ErpPortal: React.FC = () => {
     addInventoryItem,
     updateInventoryItem,
     deleteInventoryItem,
-    resetDemoData,
   } = useErpStore();
 
   const [themeMode, setThemeMode] = useState<ErpThemeMode>('light');
@@ -505,20 +503,6 @@ export const ErpPortal: React.FC = () => {
                 <span className="hidden sm:inline text-[11px]">
                   {isDark ? 'Light' : 'Dark'}
                 </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={resetDemoData}
-                title="Reset sample data"
-                aria-label="Reset sample data"
-                className={`p-2 rounded-xl transition-colors ${
-                  isDark
-                    ? 'bg-[#141519] border border-white/[0.08] text-[#9E9990] hover:text-[#E2B866]'
-                    : 'bg-white shadow-sm border border-[#00629B]/10 text-[#5A748A] hover:text-[#00629B]'
-                }`}
-              >
-                <RotateCcw className="w-4 h-4" />
               </button>
             </div>
           </div>

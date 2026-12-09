@@ -5,6 +5,7 @@ import { Plus, Search, Trash2, ShoppingBag, CheckCircle2 } from 'lucide-react';
 import { SaleRecord, PaymentMode, ErpInventoryItem } from '../../types/erp';
 import { formatINR, formatShortTime } from './useErpStore';
 import { getErpTheme } from './erpTheme';
+import { saleReceiptUrl } from './saleReceipt';
 import { ErpConfirmDeleteModal } from './ErpConfirmDeleteModal';
 
 interface ErpSalesViewProps {
@@ -144,66 +145,80 @@ export const ErpSalesView: React.FC<ErpSalesViewProps> = ({
             <p className="text-xs mt-1">Tap a fish above or &ldquo;New Sale&rdquo; to bill.</p>
           </div>
         ) : (
-          filtered.map((sale) => (
-            <div
-              key={sale.id}
-              className={`p-4 sm:px-5 flex items-center justify-between gap-3 transition-colors ${t.hoverRow}`}
-            >
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className={`text-[11px] font-mono font-bold ${t.muted}`}>
-                    {sale.invoiceNo}
-                  </span>
+          filtered.map((sale) => {
+            const receiptUrl = saleReceiptUrl(sale);
+            return (
+              <div
+                key={sale.id}
+                className={`p-4 sm:px-5 flex items-center justify-between gap-3 transition-colors ${t.hoverRow}`}
+              >
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className={`text-[11px] font-mono font-bold ${t.muted}`}>
+                      {sale.invoiceNo}
+                    </span>
+                    <span
+                      className={`px-2 py-0.5 rounded-lg text-[10px] font-bold ${
+                        sale.isPaid ? t.tagBadge : t.dueBadge
+                      }`}
+                    >
+                      {sale.isPaid ? sale.paymentMode : 'Payment Due'}
+                    </span>
+                  </div>
+                  <p className={`text-sm font-bold truncate mt-0.5 ${t.heading}`}>
+                    {sale.itemName}
+                  </p>
+                  <p className={`text-xs mt-0.5 ${t.muted}`}>
+                    {sale.quantity} {sale.unit} • {sale.customerName}
+                  </p>
+                  <p className={`text-[11px] opacity-75 mt-0.5 ${t.muted}`}>
+                    {formatShortTime(sale.timestamp)}
+                  </p>
+                </div>
+
+                <div className="flex flex-col items-end gap-1.5 shrink-0">
                   <span
-                    className={`px-2 py-0.5 rounded-lg text-[10px] font-bold ${
-                      sale.isPaid ? t.tagBadge : t.dueBadge
+                    className={`text-base font-bold font-mono tabular-nums ${
+                      sale.isPaid ? t.incomeText : 'text-amber-500'
                     }`}
                   >
-                    {sale.isPaid ? sale.paymentMode : 'Payment Due'}
+                    +{formatINR(sale.total)}
                   </span>
-                </div>
-                <p className={`text-sm font-bold truncate mt-0.5 ${t.heading}`}>
-                  {sale.itemName}
-                </p>
-                <p className={`text-xs mt-0.5 ${t.muted}`}>
-                  {sale.quantity} {sale.unit} • {sale.customerName}
-                </p>
-                <p className={`text-[11px] opacity-75 mt-0.5 ${t.muted}`}>
-                  {formatShortTime(sale.timestamp)}
-                </p>
-              </div>
-
-              <div className="flex flex-col items-end gap-1.5 shrink-0">
-                <span
-                  className={`text-base font-bold font-mono tabular-nums ${
-                    sale.isPaid ? t.incomeText : 'text-amber-500'
-                  }`}
-                >
-                  +{formatINR(sale.total)}
-                </span>
-                <div className="flex items-center gap-1">
-                  {!sale.isPaid && (
+                  <div className="flex flex-wrap justify-end items-center gap-1">
+                    {receiptUrl && (
+                      <a
+                        href={receiptUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`px-2.5 py-1 rounded-lg text-[11px] ${t.pillInactive}`}
+                        aria-label={`Open WhatsApp receipt for bill ${sale.invoiceNo}`}
+                      >
+                        WhatsApp
+                      </a>
+                    )}
+                    {!sale.isPaid && (
+                      <button
+                        type="button"
+                        onClick={() => onMarkPaid(sale.id)}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] flex items-center gap-1 ${t.primaryBtn}`}
+                      >
+                        <CheckCircle2 className={`w-3 h-3 ${t.primaryBtnIcon}`} />
+                        Collected
+                      </button>
+                    )}
                     <button
                       type="button"
-                      onClick={() => onMarkPaid(sale.id)}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] flex items-center gap-1 ${t.primaryBtn}`}
+                      onClick={() => setDeleteTarget(sale)}
+                      aria-label="Delete sale"
+                      className={`p-1.5 rounded-lg transition-colors opacity-60 hover:opacity-100 hover:text-rose-500 ${t.muted}`}
                     >
-                      <CheckCircle2 className={`w-3 h-3 ${t.primaryBtnIcon}`} />
-                      Collected
+                      <Trash2 className="w-4 h-4" />
                     </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => setDeleteTarget(sale)}
-                    aria-label="Delete sale"
-                    className={`p-1.5 rounded-lg transition-colors opacity-60 hover:opacity-100 hover:text-rose-500 ${t.muted}`}
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))
+            );
+          })
         )}
       </div>
 

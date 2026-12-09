@@ -16,7 +16,8 @@ export const StickyMobileBar: React.FC = () => {
     pathname?.startsWith('/erp') ||
     pathname?.startsWith('/partnership') ||
     pathname?.startsWith('/founder') ||
-    pathname?.startsWith('/partner')
+    pathname?.startsWith('/partner') ||
+    pathname === '/receipt'
   )
     return null;
 

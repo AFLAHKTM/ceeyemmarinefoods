@@ -5,12 +5,14 @@ import { X, ArrowDownLeft, ArrowUpRight, ShoppingBag, Anchor, Package, Pencil, T
 import {
   ErpInventoryItem,
   PaymentMode,
+  SaleRecord,
   CashType,
   CashCategory,
 } from '../../types/erp';
 import { WHOLESALE_SHOP_PRESETS, ROADSIDE_EXPENSE_CATEGORIES } from '../../data/erp';
 import { formatINR } from './useErpStore';
 import { getErpTheme } from './erpTheme';
+import { normalizeCustomerPhone, saleReceiptUrl } from './saleReceipt';
 
 export type ActiveErpModal = 'sale' | 'packet' | 'purchase' | 'cash' | 'item' | null;
 
@@ -30,8 +32,9 @@ interface ErpModalsProps {
     rate: number;
     finalTotal?: number;
     customerName: string;
+    customerPhone?: string;
     paymentMode: PaymentMode;
-  }) => void;
+  }) => SaleRecord;
   onAddPurchase: (payload: {
     supplier: string;
     itemId?: string;
@@ -97,6 +100,9 @@ export const ErpModals: React.FC<ErpModalsProps> = ({
   const [saleRate, setSaleRate] = useState(String(inventory[0]?.retailRate || 280));
   const [finalTotalOverride, setFinalTotalOverride] = useState<string>('');
   const [customerName, setCustomerName] = useState('');
+  const [customerPhone, setCustomerPhone] = useState('');
+  const [phoneError, setPhoneError] = useState('');
+  const [savedReceiptUrl, setSavedReceiptUrl] = useState<string>();
   const [salePayment, setSalePayment] = useState<PaymentMode>('Cash');
 
   // Purchase Form State
@@ -131,11 +137,19 @@ export const ErpModals: React.FC<ErpModalsProps> = ({
   const [itemStockQty, setItemStockQty] = useState('');
   const [confirmDeleteItem, setConfirmDeleteItem] = useState(false);
 
+  useEffect(() => {
+    if (activeModal !== 'sale') {
+      setCustomerPhone('');
+      setPhoneError('');
+      setSavedReceiptUrl(undefined);
+    }
+  }, [activeModal]);
+
   // Sync preselected item when opening sale or packet modal
   useEffect(() => {
     if (activeModal === 'sale') {
-      const targetList = looseInventory.length > 0 ? looseInventory : inventory;
-      const targetId = preselectedItemId || targetList[0]?.id || 'custom';
+      const targetId = looseInventory.find((item) => item.id === preselectedItemId)?.id
+        ?? looseInventory[0]?.id ?? 'custom';
       setSelectedSaleItemId(targetId);
       const match = inventory.find((i) => i.id === targetId);
       setSaleUnit(match?.unit || 'kg');
@@ -144,8 +158,8 @@ export const ErpModals: React.FC<ErpModalsProps> = ({
       setFinalTotalOverride('');
     }
     if (activeModal === 'packet') {
-      const targetList = packetInventory.length > 0 ? packetInventory : inventory;
-      const targetId = preselectedItemId || targetList[0]?.id || 'custom';
+      const targetId = packetInventory.find((item) => item.id === preselectedItemId)?.id
+        ?? packetInventory[0]?.id ?? 'custom';
       setSelectedSaleItemId(targetId);
       const match = inventory.find((i) => i.id === targetId);
       setSaleUnit('pack');
@@ -236,7 +250,14 @@ export const ErpModals: React.FC<ErpModalsProps> = ({
       : customSaleName.trim() || (isPacketModal ? 'Fish Packet' : 'Fresh Catch');
     if (qty <= 0 || effectiveSaleTotal <= 0) return;
 
-    onAddSale({
+    const phone = activeModal === 'sale' ? customerPhone.trim() : '';
+    const normalizedPhone = normalizeCustomerPhone(phone);
+    if (phone && !normalizedPhone) {
+      setPhoneError('Enter a 10-digit Indian mobile number or include the country code with +.');
+      return;
+    }
+
+    const sale = onAddSale({
       itemId: match?.id,
       itemName,
       quantity: qty,
@@ -244,12 +265,20 @@ export const ErpModals: React.FC<ErpModalsProps> = ({
       rate,
       finalTotal: effectiveSaleTotal,
       customerName,
+      customerPhone: normalizedPhone,
       paymentMode: salePayment,
     });
     setCustomerName('');
+    setCustomerPhone('');
+    setPhoneError('');
     setCustomSaleName('');
     setFinalTotalOverride('');
-    onClose();
+    const receiptUrl = saleReceiptUrl(sale);
+    if (receiptUrl) {
+      setSavedReceiptUrl(receiptUrl);
+    } else {
+      onClose();
+    }
   };
 
   const submitPurchase = (e: React.FormEvent) => {
@@ -397,14 +426,14 @@ export const ErpModals: React.FC<ErpModalsProps> = ({
             )}
             <div>
               <h3 className={`font-bold text-base leading-tight ${t.heading}`}>
-                {activeModal === 'sale' && 'Car Roadside Sale'}
+                {activeModal === 'sale' && (savedReceiptUrl ? 'Sale recorded' : 'Car Roadside Sale')}
                 {activeModal === 'packet' && 'Packet Sale'}
                 {activeModal === 'purchase' && 'Buy from Wholesale Shop'}
                 {activeModal === 'item' && (editingItem ? 'Edit Fish / Packet Item' : 'Add New Product Item')}
                 {activeModal === 'cash' && 'Record Income / Outcome'}
               </h3>
               <p className={`text-xs ${t.muted}`}>
-                {activeModal === 'sale' && 'Deducts car kg stock & logs income'}
+                {activeModal === 'sale' && !savedReceiptUrl && 'Deducts car kg stock & logs income'}
                 {activeModal === 'packet' && 'Deducts packet stock & logs income'}
                 {activeModal === 'purchase' && 'Loads fish/packets into car & logs bill'}
                 {activeModal === 'item' &&
@@ -426,8 +455,29 @@ export const ErpModals: React.FC<ErpModalsProps> = ({
           </button>
         </div>
 
+        {activeModal === 'sale' && savedReceiptUrl && (
+          <div className="p-5 space-y-4">
+            <p className={`text-sm ${t.muted}`} role="status">
+              Open WhatsApp to review and send the receipt.
+            </p>
+            <div className="flex flex-wrap justify-end gap-2">
+              <button type="button" onClick={onClose} className={`px-4 h-10 rounded-xl text-sm border ${pillUnselected}`}>
+                Done
+              </button>
+              <a
+                href={savedReceiptUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`inline-flex items-center px-4 h-10 rounded-xl text-sm ${t.primaryBtn}`}
+              >
+                Open WhatsApp
+              </a>
+            </div>
+          </div>
+        )}
+
         {/* CAR SALE OR PACKET SALE FORM */}
-        {isSaleOrPacket && (
+        {isSaleOrPacket && !savedReceiptUrl && (
           <form onSubmit={submitSale} className="p-5 space-y-4">
             <div>
               <label className={`block text-xs font-semibold mb-1.5 ${t.muted}`}>
@@ -569,6 +619,32 @@ export const ErpModals: React.FC<ErpModalsProps> = ({
                 className={modalInputCls}
               />
             </div>
+
+            {!isPacketModal && (
+              <div>
+                <label htmlFor="sale-customer-phone" className={`block text-xs font-semibold mb-1.5 ${t.muted}`}>
+                  Customer WhatsApp Number (optional)
+                </label>
+                <input
+                  id="sale-customer-phone"
+                  type="tel"
+                  placeholder="10-digit mobile number"
+                  value={customerPhone}
+                  onChange={(e) => {
+                    setCustomerPhone(e.target.value);
+                    setPhoneError('');
+                  }}
+                  aria-invalid={Boolean(phoneError)}
+                  aria-describedby={phoneError ? 'sale-customer-phone-error' : undefined}
+                  className={modalInputCls}
+                />
+                {phoneError && (
+                  <p id="sale-customer-phone-error" role="alert" className="mt-1 text-xs text-red-500">
+                    {phoneError}
+                  </p>
+                )}
+              </div>
+            )}
 
             <div>
               <label className={`block text-xs font-semibold mb-1.5 ${t.muted}`}>
