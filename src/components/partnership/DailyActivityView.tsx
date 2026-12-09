@@ -4,6 +4,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import {
   Clock,
   CheckCircle2,
+  XCircle,
   MessageSquareWarning,
   MapPin,
   Plus,
@@ -61,6 +62,9 @@ export const DailyActivityView: React.FC<Props> = ({
   const [modalOpen, setModalOpen] = useState(false);
   const [statusFilter, setStatusFilter] = useState<'all' | ReportReviewStatus>('all');
   const [questionTargetId, setQuestionTargetId] = useState<string | null>(null);
+  const [questionMode, setQuestionMode] = useState<'clarification_requested' | 'rejected'>(
+    'clarification_requested'
+  );
   const [questionText, setQuestionText] = useState('');
 
   // Form states
@@ -281,6 +285,10 @@ export const DailyActivityView: React.FC<Props> = ({
                 id: 'approved',
                 label: `Approved (${state.dailyReports.filter((r) => r.founderStatus === 'approved').length})`,
               },
+              {
+                id: 'rejected',
+                label: `Rejected (${state.dailyReports.filter((r) => r.founderStatus === 'rejected').length})`,
+              },
             ] as const
           ).map((f) => (
             <button
@@ -313,6 +321,8 @@ export const DailyActivityView: React.FC<Props> = ({
             const badge =
               report.founderStatus === 'approved'
                 ? { label: 'Approved', cls: 'bg-emerald-500/15 text-emerald-500' }
+                : report.founderStatus === 'rejected'
+                ? { label: 'Rejected (-Marks)', cls: 'bg-rose-500/15 text-rose-500' }
                 : report.founderStatus === 'clarification_requested'
                 ? { label: 'Question Asked', cls: 'bg-amber-500/15 text-amber-500' }
                 : { label: 'Waiting Review', cls: 'bg-sky-500/15 text-sky-500' };
@@ -429,7 +439,11 @@ export const DailyActivityView: React.FC<Props> = ({
                           type="text"
                           value={questionText}
                           onChange={(e) => setQuestionText(e.target.value)}
-                          placeholder="Type what you want the partner to clarify..."
+                          placeholder={
+                            questionMode === 'rejected'
+                              ? 'Reason for rejecting report (reduces marks)...'
+                              : 'Type what you want the partner to clarify...'
+                          }
                           className={`flex-1 px-3.5 py-2 rounded-xl text-sm ${t.input}`}
                         />
                         <button
@@ -437,15 +451,22 @@ export const DailyActivityView: React.FC<Props> = ({
                           onClick={() => {
                             onReviewReport(
                               report.id,
-                              'clarification_requested',
-                              questionText.trim() || 'Please add more detail on today’s visits/collections.'
+                              questionMode,
+                              questionText.trim() ||
+                                (questionMode === 'rejected'
+                                  ? 'Rejected by Founder — incomplete or inaccurate details.'
+                                  : 'Please add more detail on today’s visits/collections.')
                             );
                             setQuestionTargetId(null);
                             setQuestionText('');
                           }}
-                          className="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950"
+                          className={`px-4 py-2 rounded-xl text-xs font-bold ${
+                            questionMode === 'rejected'
+                              ? 'bg-rose-600 text-white'
+                              : 'bg-amber-500 text-slate-950'
+                          }`}
                         >
-                          Send Question
+                          {questionMode === 'rejected' ? 'Confirm Reject' : 'Send Question'}
                         </button>
                         <button
                           type="button"
@@ -461,12 +482,26 @@ export const DailyActivityView: React.FC<Props> = ({
                           type="button"
                           onClick={() => {
                             setQuestionTargetId(report.id);
+                            setQuestionMode('clarification_requested');
                             setQuestionText(report.founderFeedback || '');
                           }}
                           className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 ${t.pillInactive}`}
                         >
                           <MessageSquareWarning className="w-4 h-4" /> Ask Question
                         </button>
+                        {report.founderStatus !== 'rejected' && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setQuestionTargetId(report.id);
+                              setQuestionMode('rejected');
+                              setQuestionText(report.founderFeedback || '');
+                            }}
+                            className="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white flex items-center gap-1.5"
+                          >
+                            <XCircle className="w-4 h-4" /> Reject
+                          </button>
+                        )}
                         {report.founderStatus !== 'approved' && (
                           <button
                             type="button"

@@ -13,7 +13,8 @@ export type AttendanceStatus = 'present' | 'half_day' | 'absent' | 'leave';
 export type ReportReviewStatus =
   | 'pending_review'
   | 'approved'
-  | 'clarification_requested';
+  | 'clarification_requested'
+  | 'rejected';
 
 export interface VisitGeoTag {
   label: string;

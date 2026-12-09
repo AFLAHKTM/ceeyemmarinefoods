@@ -263,16 +263,19 @@ export function computePartnershipMetrics(
         if (report.attendanceStatus === 'present') presentUnits += 1;
         else if (report.attendanceStatus === 'half_day') presentUnits += 0.5;
       }
-      if (report.submittedBeforeEod) eodCount += 1;
-      if (report.workingHours > 0) {
-        totalHours += report.workingHours;
-        hoursLoggedDays += 1;
+      if (report.founderStatus !== 'rejected') {
+        if (report.submittedBeforeEod) eodCount += 1;
+        if (report.workingHours > 0) {
+          totalHours += report.workingHours;
+          hoursLoggedDays += 1;
+        }
       }
     }
 
     let status: TimelineDay['status'] = 'upcoming';
     if (report) {
       if (report.founderStatus === 'approved') status = 'approved';
+      else if (report.founderStatus === 'rejected') status = 'missed';
       else if (report.founderStatus === 'clarification_requested') status = 'clarification';
       else status = 'submitted';
     } else if (isToday) {
@@ -424,11 +427,29 @@ export function computePartnershipMetrics(
     )
     .reduce((sum, c) => sum + c.amount, 0);
 
-  // Automatic Weighted Performance Engine
+  // Automatic Weighted Performance Engine (rejections explicitly reduce marks)
+  const rejectedReports = state.dailyReports.filter(
+    (r) => r.founderStatus === 'rejected'
+  ).length;
+  const rejectedTasksCount = state.tasks.filter(
+    (t) => t.status === 'Rejected' || t.founderApproval === 'rejected'
+  ).length;
+  const rejectedExpensesCount = state.expenses.filter(
+    (e) => e.approvalStatus === 'rejected'
+  ).length;
+  const disputedCapitalCount = state.capitalEntries.filter(
+    (c) => c.verificationStatus === 'disputed'
+  ).length;
+
   const scheduleCompliance = avgWorkingHours > 0 ? clampScore((avgWorkingHours / 8.5) * 100) : 0;
   const commitmentSystemScore =
     submittedReportsCount > 0
-      ? clampScore(attendancePct * 0.4 + eodSubmissionRate * 0.35 + scheduleCompliance * 0.25)
+      ? clampScore(
+          attendancePct * 0.4 +
+            eodSubmissionRate * 0.35 +
+            scheduleCompliance * 0.25 -
+            rejectedReports * 15
+        )
       : 0;
 
   const deadlineDiscipline =
@@ -439,7 +460,12 @@ export function computePartnershipMetrics(
     completedTasks > 0 ? clampScore((approvedTasks / completedTasks) * 100) : 0;
   const executionSystemScore =
     totalTasks > 0
-      ? clampScore(taskCompletionRate * 0.45 + deadlineDiscipline * 0.35 + approvalRate * 0.2)
+      ? clampScore(
+          taskCompletionRate * 0.45 +
+            deadlineDiscipline * 0.35 +
+            approvalRate * 0.2 -
+            rejectedTasksCount * 15
+        )
       : 0;
 
   const leadQualRate =
@@ -476,10 +502,11 @@ export function computePartnershipMetrics(
         )
       : 0;
   const financialSystemScore =
-    confirmedOrdersValue > 0 || state.expenses.length > 0
+    confirmedOrdersValue > 0 || state.expenses.length > 0 || disputedCapitalCount > 0
       ? clampScore(
           (confirmedOrdersValue > 0 ? collectionEfficiency : expenseEvidenceRate) * 0.55 +
-            (state.expenses.length > 0 ? expenseEvidenceRate : collectionEfficiency) * 0.45
+            (state.expenses.length > 0 ? expenseEvidenceRate : collectionEfficiency) * 0.45 -
+            (rejectedExpensesCount + disputedCapitalCount) * 15
         )
       : 0;
 
@@ -492,14 +519,20 @@ export function computePartnershipMetrics(
   const transparencyScore =
     submittedReportsCount > 0
       ? clampScore(
-          ((approvedReports + (submittedReportsCount - clarificationReports) * 0.5) /
+          ((approvedReports +
+            (submittedReportsCount - clarificationReports - rejectedReports) * 0.5) /
             (submittedReportsCount * 1.15)) *
             100
         )
       : 0;
   const teamworkSystemScore =
-    submittedReportsCount > 0
-      ? clampScore(transparencyScore * 0.65 + (100 - repeatedIncompleteCount * 10) * 0.35)
+    submittedReportsCount > 0 || rejectedTasksCount > 0
+      ? clampScore(
+          transparencyScore * 0.65 +
+            (100 - repeatedIncompleteCount * 10) * 0.35 -
+            rejectedReports * 15 -
+            rejectedTasksCount * 10
+        )
       : 0;
 
   const systemScoresByKey: Record<EvaluationCategoryKey, number> = {
@@ -539,9 +572,9 @@ export function computePartnershipMetrics(
       cash_discipline: `${rejectedExpenses === 0 ? '0 rejected claims' : formatINR(rejectedExpenses) + ' rejected'}`,
     },
     teamwork: {
-      communication: `${approvedReports}/${submittedReportsCount} reports clear & approved`,
-      transparency: `${clarificationReports} clarification requests`,
-      responsibility: `${repeatedIncompleteCount} repeated incomplete tasks`,
+      communication: `${approvedReports}/${submittedReportsCount} approved${rejectedReports > 0 ? ` (${rejectedReports} rejected -${rejectedReports * 15} pts)` : ''}`,
+      transparency: `${clarificationReports} questions • ${rejectedReports} rejected`,
+      responsibility: `${repeatedIncompleteCount} repeated incomplete • ${rejectedTasksCount} rejected tasks`,
       feedback: `${state.dailyReports.filter((r) => r.founderFeedback).length} feedback threads addressed`,
       professionalism: 'Evaluated by Founder observations',
     },
