@@ -93,7 +93,13 @@ export function ReceiptView({ fontClassName }: { fontClassName: string }) {
         }
         pdf.setFont('helvetica', 'bold');
         pdf.setFontSize(16);
-        pdf.text('RECEIVED', sealX, sealY, { align: 'center', baseline: 'middle', angle });
+        const baselineOffset = 8;
+        pdf.text(
+          'RECEIVED',
+          sealX + baselineOffset * Math.sin(radians),
+          sealY + baselineOffset * Math.cos(radians),
+          { align: 'center', baseline: 'middle', angle },
+        );
         pdf.restoreGraphicsState();
       }
       pdf.save(`Ceeyem-Receipt-${receipt.invoiceNo.replace(/[^\w-]/g, '_')}.pdf`);
