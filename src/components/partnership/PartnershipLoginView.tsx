@@ -325,20 +325,6 @@ export const PartnershipLoginView: React.FC<Props> = ({
             </form>
             )}
           </div>
-
-          {mode !== 'both' && (
-            <div className={`text-center text-xs ${t.muted}`}>
-              {mode === 'founder' ? (
-                <Link href="/partner" className={`underline font-semibold ${t.accentLink}`}>
-                  Proposed Partner? Open Partner Login (/partner) →
-                </Link>
-              ) : (
-                <Link href="/founder" className={`underline font-semibold ${t.accentLink}`}>
-                  Founder / CEO? Open Founder Login (/founder) →
-                </Link>
-              )}
-            </div>
-          )}
         </div>
       </main>
     </div>
