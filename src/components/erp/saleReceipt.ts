@@ -1,17 +1,17 @@
 import type { SaleRecord } from '../../types/erp';
 
-const receiptCurrency = new Intl.NumberFormat('en-IN', {
+export const receiptCurrency = new Intl.NumberFormat('en-IN', {
   style: 'currency',
   currency: 'INR',
   minimumFractionDigits: 0,
 });
 
-const receiptDate = new Intl.DateTimeFormat('en-IN', {
+export const receiptDate = new Intl.DateTimeFormat('en-IN', {
   dateStyle: 'medium',
   timeZone: 'Asia/Kolkata',
 });
 
-const malayalamItemNames = new Map([
+export const malayalamItemNames = new Map([
   ['Ayala (Indian Mackerel)', 'അയല'],
   ['Mathi (Sardine)', 'മത്തി'],
   ['Neymeen (King Seer)', 'നെയ്മീൻ'],
@@ -21,7 +21,7 @@ const malayalamItemNames = new Map([
   ['Fresh Fish Lot', 'പുതിയ മീൻ'],
 ]);
 
-const malayalamPaymentModes = {
+export const malayalamPaymentModes = {
   Cash: 'പണം',
   UPI: 'UPI',
   Card: 'കാർഡ്',
@@ -36,39 +36,66 @@ export function normalizeCustomerPhone(input: string): string | undefined {
   return undefined;
 }
 
+export type SharedReceipt = Pick<
+  SaleRecord,
+  'invoiceNo' | 'timestamp' | 'itemName' | 'quantity' | 'unit' | 'rate' | 'total' | 'paymentMode' | 'isPaid'
+>;
+
+export function readSharedReceipt(fragment: string): SharedReceipt | null {
+  try {
+    const data: Partial<SharedReceipt> | null = JSON.parse(decodeURIComponent(fragment.slice(1)));
+    if (
+      !data ||
+      typeof data.invoiceNo !== 'string' || !data.invoiceNo.trim() ||
+      typeof data.itemName !== 'string' || !data.itemName.trim() ||
+      typeof data.timestamp !== 'string' || !Number.isFinite(Date.parse(data.timestamp)) ||
+      (data.unit !== 'kg' && data.unit !== 'pack') ||
+      ![data.quantity, data.rate, data.total].every(Number.isFinite) ||
+      typeof data.isPaid !== 'boolean' ||
+      !data.paymentMode || !Object.hasOwn(malayalamPaymentModes, data.paymentMode)
+    ) return null;
+    return data as SharedReceipt;
+  } catch {
+    return null;
+  }
+}
+
 export function saleReceiptUrl(sale: SaleRecord): string | undefined {
   const phone = sale.customerPhone;
   if (!phone || !/^[1-9]\d{7,14}$/.test(phone)) return undefined;
 
+  const receipt: SharedReceipt = {
+    invoiceNo: sale.invoiceNo,
+    timestamp: sale.timestamp,
+    itemName: sale.itemName,
+    quantity: sale.quantity,
+    unit: sale.unit,
+    rate: sale.rate,
+    total: sale.total,
+    paymentMode: sale.paymentMode,
+    isPaid: sale.isPaid,
+  };
+  const receiptLink = `https://ceeyemmarinefoods.vercel.app/receipt#${encodeURIComponent(JSON.stringify(receipt))}`;
   const total = receiptCurrency.format(sale.total);
-  const rate = receiptCurrency.format(sale.rate);
-  const date = new Date(sale.timestamp);
-  const itemName = sale.itemName.replace(/\s+/g, ' ').trim();
-  const malayalamName = malayalamItemNames.get(itemName);
-  const item = malayalamName ? `${itemName} / ${malayalamName}` : itemName;
-  const unit = sale.unit === 'kg' ? 'kg / കിലോ' : 'pack / പാക്കറ്റ്';
-  const paymentMode = malayalamPaymentModes[sale.paymentMode];
-  const paidVia = paymentMode === sale.paymentMode
-    ? paymentMode
-    : `${sale.paymentMode} / ${paymentMode}`;
   const message = [
-    '*CEEYEM MARINE FOODS*',
-    'Sales Receipt / വിൽപ്പന രസീത്',
+    'Dear Customer,',
+    'പ്രിയ ഉപഭോക്താവേ,',
+    '',
+    'Thank you for shopping with Ceeyem Marine Foods.',
+    'സീയെം മറൈൻ ഫുഡ്‌സിൽ നിന്ന് വാങ്ങിയതിന് നന്ദി.',
     '',
     `Bill No. / ബിൽ നമ്പർ: ${sale.invoiceNo}`,
-    ...(Number.isNaN(date.getTime()) ? [] : [`Date / തീയതി: ${receiptDate.format(date)}`]),
-    '',
-    `Item / ഇനം: ${item}`,
-    `Quantity / അളവ്: ${sale.quantity} ${unit}`,
-    `Unit Price / യൂണിറ്റ് നിരക്ക്: ${rate} / ${sale.unit}`,
-    '',
     `*Total / ആകെ തുക: ${total}*`,
     sale.isPaid
-      ? `Paid via / പണം ലഭിച്ച രീതി: ${paidVia}`
-      : `*Balance Due / അടയ്ക്കാനുള്ള തുക: ${total}*`,
+      ? 'Payment status / പണമടച്ച നില: Paid / പണം ലഭിച്ചു'
+      : `Balance due / അടയ്ക്കാനുള്ള തുക: ${total}`,
     '',
-    'Thank you for shopping with us.',
-    'ഞങ്ങളിൽ നിന്ന് വാങ്ങിയതിന് നന്ദി.',
+    'View or save your receipt using the link below.',
+    'രസീത് കാണാനോ സേവ് ചെയ്യാനോ താഴെയുള്ള ലിങ്ക് ഉപയോഗിക്കുക.',
+    receiptLink,
+    '',
+    'Regards / സ്നേഹപൂർവ്വം,',
+    '*Ceeyem Marine Foods*',
   ].join('\n');
 
   return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
