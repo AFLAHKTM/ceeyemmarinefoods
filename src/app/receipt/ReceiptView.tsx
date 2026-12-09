@@ -39,16 +39,19 @@ export function ReceiptView({ fontClassName }: { fontClassName: string }) {
         document.fonts.ready,
       ]);
       const { width, height } = ticket.getBoundingClientRect();
+      const pageHeight = Math.max(height, width * 1.95);
       const image = await toCanvas(ticket, { width, height, pixelRatio: 3 });
       const pdf = new jsPDF({
-        orientation: width > height ? 'landscape' : 'portrait',
-        format: [width, height],
+        orientation: 'portrait',
+        format: [width, pageHeight],
         unit: 'px',
         hotfixes: ['px_scaling'],
         compress: true,
       });
       pdf.setProperties({ title: `Ceeyem Marine Foods Receipt ${receipt.invoiceNo}` });
-      pdf.addImage(image, 'PNG', 0, 0, width, height);
+      pdf.setFillColor('#016ca5');
+      pdf.rect(0, 0, width, pageHeight, 'F');
+      pdf.addImage(image, 'PNG', 0, (pageHeight - height) / 2, width, height);
       pdf.save(`Ceeyem-Receipt-${receipt.invoiceNo.replace(/[^\w-]/g, '_')}.pdf`);
     } catch {
       setExportError(true);
