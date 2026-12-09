@@ -158,6 +158,13 @@ export const MobileMenu: React.FC = () => {
                 >
                   ★ RETAIL ERP PORTAL
                 </Link>
+                <Link
+                  href="/partnership"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="px-3.5 py-1.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider border border-bucks-orange text-bucks-orange hover:bg-bucks-orange hover:text-bucks-dark transition-colors"
+                >
+                  60-DAY PARTNER EVAL
+                </Link>
                 {[
                   { label: 'Fresh Fish', val: 'fresh-fish' },
                   { label: 'Tiger Prawns', val: 'prawns-shrimp' },

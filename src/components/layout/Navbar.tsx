@@ -96,7 +96,7 @@ export const Navbar: React.FC = () => {
       <aside className="fixed left-0 top-0 bottom-0 w-12 hidden xl:flex flex-col items-center justify-between py-8 border-r border-bucks-cream/10 z-40 bg-bucks-dark select-none pointer-events-none">
         <div className="w-2 h-2 rounded-full bg-bucks-orange" />
         <div className="transform -rotate-90 tracking-[0.32em] font-mono text-[9px] text-bucks-cream/40 uppercase whitespace-nowrap">
-          CEEYME MARINE FOODS • SMALL BATCH COLD HARVEST • EST. 2024
+          CEEYEM MARINE FOODS • SMALL BATCH COLD HARVEST • EST. 2024
         </div>
         <div className="font-mono text-[9px] text-bucks-cream/30">09°N</div>
       </aside>

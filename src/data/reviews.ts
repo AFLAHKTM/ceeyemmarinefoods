@@ -20,7 +20,7 @@ export const REVIEWS: CustomerReview[] = [
     location: 'Panampilly Nagar, Kochi',
     avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80',
     rating: 5,
-    review: 'The Jumbo Black Tiger Prawns are colossal! They snap between your teeth with natural oceanic sweetness. Ceeyme has replaced my early-morning fish harbour runs — getting vacuum-packed seafood of this calibre delivered to my door in 3 hours is revolutionary.',
+    review: 'The Jumbo Black Tiger Prawns are colossal! They snap between your teeth with natural oceanic sweetness. Ceeyem has replaced my early-morning fish harbour runs — getting vacuum-packed seafood of this calibre delivered to my door in 3 hours is revolutionary.',
     purchasedProduct: 'Jumbo Black Tiger Prawns',
     date: '1 week ago',
     verified: true
@@ -56,7 +56,7 @@ export const REVIEWS: CustomerReview[] = [
     location: 'Candolim, Goa',
     avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80',
     rating: 5,
-    review: 'The cleaned baby calamari is a game-changer. Most frozen squid ends up rubbery once heat touches it, but Ceeyme’s flash-frozen tenderized tubes remain wonderfully tender in a hot wok. Uncompromising quality.',
+    review: 'The cleaned baby calamari is a game-changer. Most frozen squid ends up rubbery once heat touches it, but Ceeyem’s flash-frozen tenderized tubes remain wonderfully tender in a hot wok. Uncompromising quality.',
     purchasedProduct: 'Cleaned Baby Calamari Rings',
     date: '1 month ago',
     verified: true

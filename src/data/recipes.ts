@@ -13,7 +13,7 @@ export const RECIPES: Recipe[] = [
     image: 'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=1200&q=80',
     description: 'A legendary crimson coastal curry slow-simmered in an earthenware pot with soaked Kodampuli (Malabar tamarind), shallots, and fiery stone-ground chili paste.',
     ingredients: [
-      '500g Ceeyme King Seer Fish Steaks',
+      '500g Ceeyem King Seer Fish Steaks',
       '3 pieces Kodampuli (soaked in 1/2 cup warm water)',
       '15 Shallots (sliced thin)',
       '2 tbsp Kashmiri chili powder & 1 tsp spicy red chili',
@@ -28,7 +28,7 @@ export const RECIPES: Recipe[] = [
       'Sauté the sliced shallots, minced ginger, and garlic until aromatic and translucent.',
       'Mix red chili powders, turmeric, and water into a smooth slurry; pour into the pot and roast until fragrant oil separates.',
       'Add the soaked Kodampuli along with its water and another cup of hot water. Bring to a vigorous rolling boil.',
-      'Gently slide in the Ceeyme Seer Fish Steaks. Swirl the pot by its handles rather than stirring with a spoon to keep steaks whole.',
+      'Gently slide in the Ceeyem Seer Fish Steaks. Swirl the pot by its handles rather than stirring with a spoon to keep steaks whole.',
       'Simmer on low heat for 12-14 minutes until the gravy thickens to a glossy crimson sheen. Rest for 2 hours before serving for flavor saturation.'
     ],
     chefTip: 'This curry tastes twice as good the next day when the earthen pot infuses the smoke and tang deep into the fish flesh.',
@@ -46,7 +46,7 @@ export const RECIPES: Recipe[] = [
     image: 'https://images.unsplash.com/photo-1559742811-822873691df8?auto=format&fit=crop&w=1200&q=80',
     description: 'Plump, snap-tender tiger prawns pan-seared in bubbling French butter with toasted golden garlic slivers, crushed pink peppercorns, and fresh Italian parsley.',
     ingredients: [
-      '500g Ceeyme Jumbo Black Tiger Prawns (deveined, tail-on)',
+      '500g Ceeyem Jumbo Black Tiger Prawns (deveined, tail-on)',
       '4 tbsp Unsalted butter',
       '2 tbsp Extra virgin olive oil',
       '8 Garlic cloves (sliced thin)',
@@ -79,7 +79,7 @@ export const RECIPES: Recipe[] = [
     image: 'https://images.unsplash.com/photo-1541544741938-0af808871cc0?auto=format&fit=crop&w=1200&q=80',
     description: 'Tender calamari rings tossed in browned shallots, coarse Tellicherry black pepper, curry leaves, and toasted coconut flakes.',
     ingredients: [
-      '450g Ceeyme Cleaned Baby Calamari Rings',
+      '450g Ceeyem Cleaned Baby Calamari Rings',
       '1 cup Pearl onions / Shallots (chopped)',
       '1.5 tbsp Coarsely crushed Tellicherry black pepper',
       '1 tbsp Ginger-garlic paste',
@@ -111,7 +111,7 @@ export const RECIPES: Recipe[] = [
     image: 'https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=1200&q=80',
     description: 'Shatteringly crisp skin paired with a melt-in-your-mouth medium-rare center, finished with velvety lemon dill compound butter.',
     ingredients: [
-      '2 Ceeyme Atlantic Salmon Portions (skin-on)',
+      '2 Ceeyem Atlantic Salmon Portions (skin-on)',
       '1 tbsp High-smoke point neutral oil',
       '2 tbsp Cold butter',
       '1 tbsp Fresh chopped dill',
@@ -140,7 +140,7 @@ export const RECIPES: Recipe[] = [
     image: 'https://images.unsplash.com/photo-1548811579-017cf2a4268b?auto=format&fit=crop&w=1200&q=80',
     description: 'Fresh cracked mud crab simmered in a roasted spice masala of stone-ground star anise, kalpasi (black stone flower), dry red chilies, and coconut.',
     ingredients: [
-      '800g Ceeyme Mangrove Mud Crab (cracked claws)',
+      '800g Ceeyem Mangrove Mud Crab (cracked claws)',
       '1 large Onion (finely diced)',
       '2 ripe Country Tomatoes (crushed)',
       'Chettinad Masala: 2 tbsp coriander seeds, 1 tbsp peppercorns, 1 tsp cumin, 1 star anise, 1 piece kalpasi, 6 dry red chilies (roasted and powdered)',
@@ -171,7 +171,7 @@ export const RECIPES: Recipe[] = [
     image: 'https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=1200&q=80',
     description: 'Spanish Bomba rice steeped in saffron-infused fish broth, crowned with jumbo tiger prawns, tender calamari rings, and Chilean blue mussels.',
     ingredients: [
-      '300g Ceeyme Jumbo Prawns & 200g Squid Rings',
+      '300g Ceeyem Jumbo Prawns & 200g Squid Rings',
       '300g Chilean Blue Mussels',
       '2 cups Bomba or Calasparra paella rice',
       '4.5 cups Rich seafood stock',

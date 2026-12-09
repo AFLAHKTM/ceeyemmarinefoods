@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { ref, onValue, set } from 'firebase/database';
 import {
   ErpState,
   SaleRecord,
@@ -12,9 +13,36 @@ import {
   TimeframeFilter,
 } from '../../types/erp';
 import { INITIAL_ERP_STATE, DEFAULT_PACKET_ITEMS } from '../../data/erp';
+import { getRealtimeDb } from '../../lib/firebase';
 
 const LEGACY_STORAGE_KEY = 'seayem_retail_erp_v1';
 const STORAGE_KEY = 'seayem_retail_erp_v2';
+const ERP_DB_PATH = 'erp/state';
+
+export type FirebaseSyncStatus =
+  | 'connecting'
+  | 'connected'
+  | 'permission_denied'
+  | 'offline';
+
+function sanitizeForRealtimeDb<T>(obj: T): T {
+  return JSON.parse(JSON.stringify(obj)) as T;
+}
+
+function normalizeRemoteErpState(remote: Partial<ErpState> | null): ErpState {
+  if (!remote) return INITIAL_ERP_STATE;
+  const inventory = Array.isArray(remote.inventory)
+    ? remote.inventory
+    : INITIAL_ERP_STATE.inventory;
+  return {
+    shopName: remote.shopName || INITIAL_ERP_STATE.shopName,
+    wholesaleShopName: remote.wholesaleShopName || INITIAL_ERP_STATE.wholesaleShopName,
+    inventory,
+    sales: Array.isArray(remote.sales) ? remote.sales : [],
+    purchases: Array.isArray(remote.purchases) ? remote.purchases : [],
+    cashbook: Array.isArray(remote.cashbook) ? remote.cashbook : [],
+  };
+}
 
 export const formatINR = (amount: number): string => {
   return new Intl.NumberFormat('en-IN', {
@@ -73,29 +101,32 @@ export const isWithinTimeframe = (iso: string, timeframe: TimeframeFilter): bool
 export function useErpStore() {
   const [state, setState] = useState<ErpState>(INITIAL_ERP_STATE);
   const [isHydrated, setIsHydrated] = useState(false);
+  const [firebaseStatus, setFirebaseStatus] = useState<FirebaseSyncStatus>('connecting');
+  const stateRef = useRef<ErpState>(INITIAL_ERP_STATE);
 
+  // Hydrate offline cache first, then subscribe to live Firebase Realtime Database
   useEffect(() => {
+    let initialState = INITIAL_ERP_STATE;
     try {
       const rawV2 = localStorage.getItem(STORAGE_KEY);
       if (rawV2) {
         const parsed = JSON.parse(rawV2) as ErpState;
         if (parsed && Array.isArray(parsed.sales) && Array.isArray(parsed.cashbook)) {
           const hasPackets = parsed.inventory?.some((item) => item.unit === 'pack');
-          setState({
+          initialState = {
             ...parsed,
             inventory: hasPackets
               ? parsed.inventory
               : [...(parsed.inventory || []), ...DEFAULT_PACKET_ITEMS],
-          });
+          };
         }
       } else {
-        // One-time migration from v1: preserve user-managed inventory catalog while clearing all financial records
         const rawV1 = localStorage.getItem(LEGACY_STORAGE_KEY);
         if (rawV1) {
           const parsedV1 = JSON.parse(rawV1) as ErpState;
           if (parsedV1 && Array.isArray(parsedV1.inventory)) {
             const hasPackets = parsedV1.inventory.some((item) => item.unit === 'pack');
-            setState({
+            initialState = {
               ...INITIAL_ERP_STATE,
               shopName: parsedV1.shopName || INITIAL_ERP_STATE.shopName,
               wholesaleShopName: parsedV1.wholesaleShopName || INITIAL_ERP_STATE.wholesaleShopName,
@@ -105,15 +136,53 @@ export function useErpStore() {
               sales: [],
               purchases: [],
               cashbook: [],
-            });
+            };
           }
         }
       }
     } catch {
       // Fallback to initial seed state if localStorage is unavailable or malformed
-    } finally {
-      setIsHydrated(true);
     }
+
+    stateRef.current = initialState;
+    setState(initialState);
+    setIsHydrated(true);
+
+    const db = getRealtimeDb();
+    if (!db) {
+      setFirebaseStatus('offline');
+      return;
+    }
+
+    const erpRef = ref(db, ERP_DB_PATH);
+    const unsubscribe = onValue(
+      erpRef,
+      (snapshot) => {
+        setFirebaseStatus('connected');
+        const val = snapshot.val() as Partial<ErpState> | null;
+        if (val === null) {
+          set(erpRef, sanitizeForRealtimeDb(stateRef.current)).catch((err) => {
+            const msg = String(err?.code || err?.message || '');
+            setFirebaseStatus(/permission/i.test(msg) ? 'permission_denied' : 'offline');
+          });
+          return;
+        }
+        const normalized = normalizeRemoteErpState(val);
+        stateRef.current = normalized;
+        setState(normalized);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
+        } catch {
+          // Ignore storage quota errors
+        }
+      },
+      (err) => {
+        const msg = String((err as { code?: string; message?: string })?.code || err?.message || '');
+        setFirebaseStatus(/permission/i.test(msg) ? 'permission_denied' : 'offline');
+      }
+    );
+
+    return () => unsubscribe();
   }, []);
 
   useEffect(() => {
@@ -124,6 +193,30 @@ export function useErpStore() {
       // Ignore storage quota errors
     }
   }, [state, isHydrated]);
+
+  const commitAndSync = useCallback((updater: (prev: ErpState) => ErpState) => {
+    const next = updater(stateRef.current);
+    stateRef.current = next;
+    setState(next);
+
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore storage quota errors
+    }
+
+    const db = getRealtimeDb();
+    if (db) {
+      set(ref(db, ERP_DB_PATH), sanitizeForRealtimeDb(next))
+        .then(() => {
+          setFirebaseStatus('connected');
+        })
+        .catch((err) => {
+          const msg = String(err?.code || err?.message || '');
+          setFirebaseStatus(/permission/i.test(msg) ? 'permission_denied' : 'offline');
+        });
+    }
+  }, []);
 
   const addSale = useCallback(
     (payload: {
@@ -173,7 +266,7 @@ export function useErpStore() {
           }
         : null;
 
-      setState((prev) => ({
+      commitAndSync((prev) => ({
         ...prev,
         inventory: prev.inventory.map((inv) =>
           inv.id === payload.itemId
@@ -184,53 +277,59 @@ export function useErpStore() {
         cashbook: newCash ? [newCash, ...prev.cashbook] : prev.cashbook,
       }));
     },
-    []
+    [commitAndSync]
   );
 
-  const markSalePaid = useCallback((saleId: string, mode: PaymentMode = 'UPI') => {
-    setState((prev) => {
-      const target = prev.sales.find((s) => s.id === saleId);
-      if (!target || target.isPaid) return prev;
+  const markSalePaid = useCallback(
+    (saleId: string, mode: PaymentMode = 'UPI') => {
+      commitAndSync((prev) => {
+        const target = prev.sales.find((s) => s.id === saleId);
+        if (!target || target.isPaid) return prev;
 
-      const newCash: CashEntry = {
-        id: `cash-${Date.now()}`,
-        type: 'income',
-        category: target.unit === 'pack' ? 'Packet Sale' : 'Car Retail Sale',
-        title: `${target.invoiceNo} • ${target.itemName} (${target.customerName})`,
-        amount: target.total,
-        paymentMode: mode,
-        timestamp: new Date().toISOString(),
-        linkedId: target.id,
-      };
+        const newCash: CashEntry = {
+          id: `cash-${Date.now()}`,
+          type: 'income',
+          category: target.unit === 'pack' ? 'Packet Sale' : 'Car Retail Sale',
+          title: `${target.invoiceNo} • ${target.itemName} (${target.customerName})`,
+          amount: target.total,
+          paymentMode: mode,
+          timestamp: new Date().toISOString(),
+          linkedId: target.id,
+        };
 
-      return {
-        ...prev,
-        sales: prev.sales.map((s) =>
-          s.id === saleId ? { ...s, isPaid: true, paymentMode: mode } : s
-        ),
-        cashbook: [newCash, ...prev.cashbook],
-      };
-    });
-  }, []);
+        return {
+          ...prev,
+          sales: prev.sales.map((s) =>
+            s.id === saleId ? { ...s, isPaid: true, paymentMode: mode } : s
+          ),
+          cashbook: [newCash, ...prev.cashbook],
+        };
+      });
+    },
+    [commitAndSync]
+  );
 
-  const deleteSale = useCallback((saleId: string) => {
-    setState((prev) => {
-      const target = prev.sales.find((s) => s.id === saleId);
-      return {
-        ...prev,
-        inventory:
-          target?.itemId
-            ? prev.inventory.map((inv) =>
-                inv.id === target.itemId
-                  ? { ...inv, stockQty: Number((inv.stockQty + target.quantity).toFixed(2)) }
-                  : inv
-              )
-            : prev.inventory,
-        sales: prev.sales.filter((s) => s.id !== saleId),
-        cashbook: prev.cashbook.filter((c) => c.linkedId !== saleId),
-      };
-    });
-  }, []);
+  const deleteSale = useCallback(
+    (saleId: string) => {
+      commitAndSync((prev) => {
+        const target = prev.sales.find((s) => s.id === saleId);
+        return {
+          ...prev,
+          inventory:
+            target?.itemId
+              ? prev.inventory.map((inv) =>
+                  inv.id === target.itemId
+                    ? { ...inv, stockQty: Number((inv.stockQty + target.quantity).toFixed(2)) }
+                    : inv
+                )
+              : prev.inventory,
+          sales: prev.sales.filter((s) => s.id !== saleId),
+          cashbook: prev.cashbook.filter((c) => c.linkedId !== saleId),
+        };
+      });
+    },
+    [commitAndSync]
+  );
 
   const addPurchase = useCallback(
     (payload: {
@@ -278,7 +377,7 @@ export function useErpStore() {
           }
         : null;
 
-      setState((prev) => {
+      commitAndSync((prev) => {
         const exists = prev.inventory.some((inv) => inv.id === resolvedItemId);
         const updatedInventory = exists
           ? prev.inventory.map((inv) =>
@@ -311,53 +410,62 @@ export function useErpStore() {
         };
       });
     },
-    []
+    [commitAndSync]
   );
 
-  const markPurchasePaid = useCallback((purchaseId: string, mode: PaymentMode = 'UPI') => {
-    setState((prev) => {
-      const target = prev.purchases.find((p) => p.id === purchaseId);
-      if (!target || target.isPaid) return prev;
+  const markPurchasePaid = useCallback(
+    (purchaseId: string, mode: PaymentMode = 'UPI') => {
+      commitAndSync((prev) => {
+        const target = prev.purchases.find((p) => p.id === purchaseId);
+        if (!target || target.isPaid) return prev;
 
-      const newCash: CashEntry = {
-        id: `cash-${Date.now()}`,
-        type: 'outcome',
-        category: 'Wholesale Fish Purchase',
-        title: `${target.billNo} • ${target.itemName} ${target.quantity}${target.unit} (${target.supplier})`,
-        amount: target.total,
-        paymentMode: mode,
-        timestamp: new Date().toISOString(),
-        linkedId: target.id,
-      };
+        const newCash: CashEntry = {
+          id: `cash-${Date.now()}`,
+          type: 'outcome',
+          category: 'Wholesale Fish Purchase',
+          title: `${target.billNo} • ${target.itemName} ${target.quantity}${target.unit} (${target.supplier})`,
+          amount: target.total,
+          paymentMode: mode,
+          timestamp: new Date().toISOString(),
+          linkedId: target.id,
+        };
 
-      return {
-        ...prev,
-        purchases: prev.purchases.map((p) =>
-          p.id === purchaseId ? { ...p, isPaid: true, paymentMode: mode } : p
-        ),
-        cashbook: [newCash, ...prev.cashbook],
-      };
-    });
-  }, []);
+        return {
+          ...prev,
+          purchases: prev.purchases.map((p) =>
+            p.id === purchaseId ? { ...p, isPaid: true, paymentMode: mode } : p
+          ),
+          cashbook: [newCash, ...prev.cashbook],
+        };
+      });
+    },
+    [commitAndSync]
+  );
 
-  const deletePurchase = useCallback((purchaseId: string) => {
-    setState((prev) => {
-      const target = prev.purchases.find((p) => p.id === purchaseId);
-      return {
-        ...prev,
-        inventory:
-          target?.itemId
-            ? prev.inventory.map((inv) =>
-                inv.id === target.itemId
-                  ? { ...inv, stockQty: Math.max(0, Number((inv.stockQty - target.quantity).toFixed(2))) }
-                  : inv
-              )
-            : prev.inventory,
-        purchases: prev.purchases.filter((p) => p.id !== purchaseId),
-        cashbook: prev.cashbook.filter((c) => c.linkedId !== purchaseId),
-      };
-    });
-  }, []);
+  const deletePurchase = useCallback(
+    (purchaseId: string) => {
+      commitAndSync((prev) => {
+        const target = prev.purchases.find((p) => p.id === purchaseId);
+        return {
+          ...prev,
+          inventory:
+            target?.itemId
+              ? prev.inventory.map((inv) =>
+                  inv.id === target.itemId
+                    ? {
+                        ...inv,
+                        stockQty: Math.max(0, Number((inv.stockQty - target.quantity).toFixed(2))),
+                      }
+                    : inv
+                )
+              : prev.inventory,
+          purchases: prev.purchases.filter((p) => p.id !== purchaseId),
+          cashbook: prev.cashbook.filter((c) => c.linkedId !== purchaseId),
+        };
+      });
+    },
+    [commitAndSync]
+  );
 
   const addCashEntry = useCallback(
     (payload: {
@@ -377,29 +485,35 @@ export function useErpStore() {
         timestamp: new Date().toISOString(),
       };
 
-      setState((prev) => ({
+      commitAndSync((prev) => ({
         ...prev,
         cashbook: [newEntry, ...prev.cashbook],
       }));
     },
-    []
+    [commitAndSync]
   );
 
-  const deleteCashEntry = useCallback((cashId: string) => {
-    setState((prev) => ({
-      ...prev,
-      cashbook: prev.cashbook.filter((c) => c.id !== cashId),
-    }));
-  }, []);
+  const deleteCashEntry = useCallback(
+    (cashId: string) => {
+      commitAndSync((prev) => ({
+        ...prev,
+        cashbook: prev.cashbook.filter((c) => c.id !== cashId),
+      }));
+    },
+    [commitAndSync]
+  );
 
-  const updateStockQty = useCallback((itemId: string, nextQty: number) => {
-    setState((prev) => ({
-      ...prev,
-      inventory: prev.inventory.map((inv) =>
-        inv.id === itemId ? { ...inv, stockQty: Math.max(0, Number(nextQty.toFixed(2))) } : inv
-      ),
-    }));
-  }, []);
+  const updateStockQty = useCallback(
+    (itemId: string, nextQty: number) => {
+      commitAndSync((prev) => ({
+        ...prev,
+        inventory: prev.inventory.map((inv) =>
+          inv.id === itemId ? { ...inv, stockQty: Math.max(0, Number(nextQty.toFixed(2))) } : inv
+        ),
+      }));
+    },
+    [commitAndSync]
+  );
 
   const addInventoryItem = useCallback(
     (payload: {
@@ -419,12 +533,12 @@ export function useErpStore() {
         costRate: Math.max(0, Math.round(payload.costRate)),
         stockQty: Math.max(0, Number(payload.stockQty.toFixed(2))),
       };
-      setState((prev) => ({
+      commitAndSync((prev) => ({
         ...prev,
         inventory: [newItem, ...prev.inventory],
       }));
     },
-    []
+    [commitAndSync]
   );
 
   const updateInventoryItem = useCallback(
@@ -440,7 +554,7 @@ export function useErpStore() {
     ) => {
       const cleanName = updates.name.trim();
       if (!cleanName) return;
-      setState((prev) => ({
+      commitAndSync((prev) => ({
         ...prev,
         inventory: prev.inventory.map((inv) =>
           inv.id === itemId
@@ -456,28 +570,27 @@ export function useErpStore() {
         ),
       }));
     },
-    []
+    [commitAndSync]
   );
 
-  const deleteInventoryItem = useCallback((itemId: string) => {
-    setState((prev) => ({
-      ...prev,
-      inventory: prev.inventory.filter((inv) => inv.id !== itemId),
-    }));
-  }, []);
+  const deleteInventoryItem = useCallback(
+    (itemId: string) => {
+      commitAndSync((prev) => ({
+        ...prev,
+        inventory: prev.inventory.filter((inv) => inv.id !== itemId),
+      }));
+    },
+    [commitAndSync]
+  );
 
   const resetDemoData = useCallback(() => {
-    setState(INITIAL_ERP_STATE);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_ERP_STATE));
-    } catch {
-      // Ignore storage error
-    }
-  }, []);
+    commitAndSync(() => INITIAL_ERP_STATE);
+  }, [commitAndSync]);
 
   return {
     state,
     isHydrated,
+    firebaseStatus,
     addSale,
     markSalePaid,
     deleteSale,

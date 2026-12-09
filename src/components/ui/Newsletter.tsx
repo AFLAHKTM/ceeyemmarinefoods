@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { Mail, Check, ArrowRight, Sparkles } from 'lucide-react';
 import { MaskedText } from '../motion/MaskedText';
 import { RollingText } from '../motion/RollingText';
+import { pushToRealtimeDb } from '../../lib/firebase';
 
 export const Newsletter: React.FC = () => {
   const [email, setEmail] = useState('');
@@ -12,6 +13,7 @@ export const Newsletter: React.FC = () => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (email) {
+      void pushToRealtimeDb('storefront/newsletter', { email });
       setIsSubscribed(true);
     }
   };
@@ -35,7 +37,7 @@ export const Newsletter: React.FC = () => {
         />
 
         <p className="text-bucks-cream/70 text-xs sm:text-sm mt-4 font-mono leading-relaxed max-w-xl mx-auto">
-          Recipes, new catches, seafood preparation tips and small-batch updates from Ceeyme Marine Foods. Join our culinary circle and receive 10% off your first cold catch tote.
+          Recipes, new catches, seafood preparation tips and small-batch updates from Ceeyem Marine Foods. Join our culinary circle and receive 10% off your first cold catch tote.
         </p>
 
         <div className="mt-8 max-w-md mx-auto">
@@ -57,7 +59,7 @@ export const Newsletter: React.FC = () => {
                 type="submit"
                 className="group px-8 py-4 rounded-full bg-bucks-orange hover:bg-bucks-cream hover:text-bucks-dark text-bucks-dark font-mono font-bold text-xs uppercase tracking-widest transition-all shadow-2xl active:scale-95 flex items-center justify-center gap-2"
               >
-                <RollingText text="JOIN CEEYME" />
+                <RollingText text="JOIN CEEYEM" />
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </button>
             </form>

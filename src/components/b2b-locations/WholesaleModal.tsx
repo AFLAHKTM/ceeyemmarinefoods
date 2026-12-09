@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, Building2, CheckCircle2, Send, Phone, Mail, FileText } from 'lucide-react';
 import { useUI } from '../../context/UIContext';
 import { RollingText } from '../motion/RollingText';
+import { pushToRealtimeDb } from '../../lib/firebase';
 
 export const WholesaleModal: React.FC = () => {
   const { isWholesaleOpen, setIsWholesaleOpen } = useUI();
@@ -36,10 +37,8 @@ export const WholesaleModal: React.FC = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    void pushToRealtimeDb('storefront/wholesale_inquiries', { ...formData });
     setIsSubmitted(true);
-    setTimeout(() => {
-      // simulated success
-    }, 500);
   };
 
   return (
@@ -77,7 +76,7 @@ export const WholesaleModal: React.FC = () => {
                 </div>
                 <div>
                   <span className="text-[10px] text-bucks-orange font-bold uppercase tracking-widest">
-                    [ CEEYME FOODSERVICE DIVISION ]
+                    [ CEEYEM FOODSERVICE DIVISION ]
                   </span>
                   <h2 className="font-serif font-black text-2xl text-bucks-cream uppercase tracking-tight">
                     WHOLESALE PARTNERSHIP

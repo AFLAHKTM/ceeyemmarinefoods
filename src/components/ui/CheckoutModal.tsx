@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, CheckCircle2, ShieldCheck, ThermometerSnowflake, Truck, CreditCard, Lock, ArrowRight } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { RollingText } from '../motion/RollingText';
+import { pushToRealtimeDb } from '../../lib/firebase';
 
 export const CheckoutModal: React.FC = () => {
   const { isCheckoutModalOpen, setIsCheckoutModalOpen, items, bundles, subtotal, clearCart, setIsCartOpen } = useCart();
@@ -37,6 +38,25 @@ export const CheckoutModal: React.FC = () => {
 
   const handlePlaceOrder = (e: React.FormEvent) => {
     e.preventDefault();
+    void pushToRealtimeDb('storefront/orders', {
+      orderNumber,
+      customer: address,
+      items: items.map((item) => ({
+        productId: item.product.id,
+        name: item.product.name,
+        weight: item.selectedWeight.label,
+        quantity: item.quantity,
+        unitPrice: item.selectedWeight.price,
+      })),
+      bundles: bundles.map((bundle) => ({
+        id: bundle.id,
+        name: bundle.name,
+        price: bundle.bundlePrice,
+        quantity: bundle.quantity,
+      })),
+      subtotal,
+      status: 'pending_cold_dispatch',
+    });
     setIsOrdered(true);
     clearCart();
     setIsCartOpen(false);

@@ -44,7 +44,7 @@ export const WholesaleSection: React.FC = () => {
 
             <p className="text-bucks-cream/70 text-sm sm:text-base font-sans leading-relaxed max-w-xl">
               "Reliable marine-food supply for culinary programs that demand uncompromising quality."
-              Eliminate supply chain instability, volatile harbour grading, and fragmented cold transit. Ceeyme delivers standardized, HACCP-certified, export-grade seafood tailored to your kitchen’s exact portion specifications.
+              Eliminate supply chain instability, volatile harbour grading, and fragmented cold transit. Ceeyem delivers standardized, HACCP-certified, export-grade seafood tailored to your kitchen’s exact portion specifications.
             </p>
 
             {/* Target Sectors Grid */}

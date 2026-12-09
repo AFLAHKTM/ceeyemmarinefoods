@@ -7,7 +7,11 @@ import { useUI } from '../../context/UIContext';
 
 export const BrandLoader: React.FC = () => {
   const pathname = usePathname();
-  const isErp = pathname?.startsWith('/erp');
+  const isErp =
+    pathname?.startsWith('/erp') ||
+    pathname?.startsWith('/partnership') ||
+    pathname?.startsWith('/founder') ||
+    pathname?.startsWith('/partner');
   const [isLoading, setIsLoading] = useState(!isErp);
   const [count, setCount] = useState(0);
   const { setIsSiteLoaded } = useUI();

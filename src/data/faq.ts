@@ -39,7 +39,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     id: 'faq-wholesale',
     question: 'Do you offer wholesale supplies for restaurants and hotels?',
-    answer: 'Absolutely. Ceeyme Foodservice operates a dedicated B2B division supplying leading five-star hotels, coastal restaurants, cloud kitchen chains, and premium retailers. We provide volume tier pricing, custom cut specifications, batch lab certificates, and scheduled cold reefer deliveries. You can submit an inquiry through our Wholesale section.',
+    answer: 'Absolutely. Ceeyem Foodservice operates a dedicated B2B division supplying leading five-star hotels, coastal restaurants, cloud kitchen chains, and premium retailers. We provide volume tier pricing, custom cut specifications, batch lab certificates, and scheduled cold reefer deliveries. You can submit an inquiry through our Wholesale section.',
     category: 'wholesale'
   },
   {
@@ -56,7 +56,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   },
   {
     id: 'faq-where-purchase',
-    question: 'Where can I purchase Ceeyme products?',
+    question: 'Where can I purchase Ceeyem products?',
     answer: 'You can purchase directly right here on our official website for doorstep cold-chain delivery. Our products are also featured in partner gourmet food stores, luxury supermarkets (Foodhall, Nature’s Basket), and selected coastal pickup hubs across major metropolitan areas.',
     category: 'delivery'
   }

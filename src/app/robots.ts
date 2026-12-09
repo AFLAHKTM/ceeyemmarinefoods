@@ -6,6 +6,6 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: '*',
       allow: '/',
     },
-    sitemap: 'https://ceeyme.com/sitemap.xml',
+    sitemap: 'https://ceeyem.com/sitemap.xml',
   };
 }

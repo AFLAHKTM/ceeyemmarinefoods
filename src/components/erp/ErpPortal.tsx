@@ -16,6 +16,8 @@ import {
   Fuel,
   Sun,
   Moon,
+  Cloud,
+  CloudOff,
 } from 'lucide-react';
 import { ErpTab, TimeframeFilter, CashType } from '../../types/erp';
 import { useErpStore, isWithinTimeframe } from './useErpStore';
@@ -65,6 +67,7 @@ export const CeeyemBrandBadge: React.FC<{ compact?: boolean; isDark?: boolean }>
 export const ErpPortal: React.FC = () => {
   const {
     state,
+    firebaseStatus,
     addSale,
     markSalePaid,
     deleteSale,
@@ -348,8 +351,15 @@ export const ErpPortal: React.FC = () => {
           </div>
         </div>
 
-        {/* Bottom Storefront Return Link */}
-        <div className={`pt-4 border-t ${t.borderSubtle}`}>
+        {/* Bottom Storefront & Partner Portal Links */}
+        <div className={`pt-4 border-t space-y-1 ${t.borderSubtle}`}>
+          <Link
+            href="/partnership"
+            className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors ${t.accentText} ${t.hoverRow}`}
+          >
+            <LayoutGrid className="w-4 h-4" />
+            <span>60-Day Partner System</span>
+          </Link>
           <Link
             href="/"
             className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors ${t.muted} ${t.hoverRow}`}
@@ -437,6 +447,47 @@ export const ErpPortal: React.FC = () => {
                   </button>
                 ))}
               </div>
+
+              {/* Firebase Realtime Sync Pill */}
+              <span
+                title={
+                  firebaseStatus === 'connected'
+                    ? 'Synced with Firebase Realtime Database (ceeyemmarinefood)'
+                    : firebaseStatus === 'permission_denied'
+                    ? 'Firebase RTDB rules are locked — update Realtime Database Rules to enable cloud sync'
+                    : firebaseStatus === 'connecting'
+                    ? 'Connecting to Firebase Realtime Database...'
+                    : 'Offline (using local browser cache)'
+                }
+                className={`h-9 px-2.5 rounded-xl flex items-center gap-1.5 text-[11px] font-semibold border ${
+                  firebaseStatus === 'connected'
+                    ? isDark
+                      ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
+                      : 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                    : firebaseStatus === 'permission_denied'
+                    ? isDark
+                      ? 'bg-amber-500/10 border-amber-500/30 text-amber-400'
+                      : 'bg-amber-50 border-amber-200 text-amber-700'
+                    : isDark
+                    ? 'bg-[#141519] border-white/[0.08] text-[#9E9990]'
+                    : 'bg-white border-slate-200 text-slate-500'
+                }`}
+              >
+                {firebaseStatus === 'connected' ? (
+                  <Cloud className="w-3.5 h-3.5 shrink-0" />
+                ) : (
+                  <CloudOff className="w-3.5 h-3.5 shrink-0" />
+                )}
+                <span className="hidden md:inline">
+                  {firebaseStatus === 'connected'
+                    ? 'Firebase Live'
+                    : firebaseStatus === 'permission_denied'
+                    ? 'DB Locked'
+                    : firebaseStatus === 'connecting'
+                    ? 'Syncing'
+                    : 'Local'}
+                </span>
+              </span>
 
               {/* Quick Light / Dark Theme Switcher Button */}
               <button

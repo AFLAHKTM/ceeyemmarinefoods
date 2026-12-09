@@ -22,7 +22,7 @@ export const DEFAULT_PACKET_ITEMS: ErpInventoryItem[] = [
 ];
 
 export const INITIAL_ERP_STATE: ErpState = {
-  shopName: 'Sea Yem Marine Foods',
+  shopName: 'Ceeyem Marine Foods',
   wholesaleShopName: 'Main Wholesale Fish Market',
   inventory: [
     { id: 'ayala', name: 'Ayala (Indian Mackerel)', unit: 'kg', retailRate: 280, costRate: 190, stockQty: 12.5 },

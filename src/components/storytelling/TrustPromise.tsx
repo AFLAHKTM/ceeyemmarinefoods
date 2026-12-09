@@ -70,7 +70,7 @@ export const TrustPromise: React.FC = () => {
         <div className="text-center max-w-3xl mx-auto mb-16">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-bucks-card border border-bucks-cream/15 text-bucks-orange font-mono text-xs font-bold uppercase tracking-widest mb-4">
             <ShieldCheck className="w-3.5 h-3.5 text-bucks-orange" />
-            [ THE CEEYME PLEDGE ]
+            [ THE CEEYEM PLEDGE ]
           </div>
           <MaskedText
             tag="h2"

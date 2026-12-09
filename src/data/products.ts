@@ -425,7 +425,7 @@ export const PRODUCTS: Product[] = [
       { label: '800g Party Pack', weightGrams: 800, price: 990, originalPrice: 1180, inStock: true },
     ],
     description: 'Handcrafted by our culinary chefs. Tender prime chunks of boneless seer fish marinated with stone-ground Byadgi red chilies, roasted coriander, hung curd, ginger, garlic, and cold-pressed coconut oil. Cooks in just 8 minutes!',
-    origin: 'Fresh catch from Cochin, marinated in Ceeyme Master Kitchen',
+    origin: 'Fresh catch from Cochin, marinated in Ceeyem Master Kitchen',
     catchMethod: 'Longline wild catch',
     hygienicProcessing: 'Prepared in HACCP-certified kitchen with zero artificial colors or synthetic preservatives.',
     storageInstructions: 'Keep frozen at -18°C. Cook straight from thawed state.',

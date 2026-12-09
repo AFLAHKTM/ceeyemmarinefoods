@@ -12,7 +12,13 @@ export const StickyMobileBar: React.FC = () => {
   const { totalItemsCount, setIsCartOpen, subtotal } = useCart();
   const { scrollToSection } = useUI();
 
-  if (pathname?.startsWith('/erp')) return null;
+  if (
+    pathname?.startsWith('/erp') ||
+    pathname?.startsWith('/partnership') ||
+    pathname?.startsWith('/founder') ||
+    pathname?.startsWith('/partner')
+  )
+    return null;
 
   return (
     <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-bucks-dark/95 backdrop-blur-xl border-t border-bucks-cream/15 p-3 px-4 shadow-[0_-4px_25px_rgba(0,0,0,0.8)] font-mono">

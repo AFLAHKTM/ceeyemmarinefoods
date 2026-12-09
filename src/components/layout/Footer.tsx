@@ -186,7 +186,7 @@ export const Footer: React.FC = () => {
               <li>Hotels & Resorts</li>
               <li>Cloud Kitchen Batches</li>
               <li>Tel: +91 484 266 9911</li>
-              <li>wholesale@ceeyme.com</li>
+              <li>wholesale@ceeyem.com</li>
             </ul>
           </div>
 
@@ -209,7 +209,7 @@ export const Footer: React.FC = () => {
 
         {/* Bottom Socials & Telemetry */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-[11px] text-bucks-cream/50 uppercase">
-          <p>© {new Date().getFullYear()} CEEYME MARINE FOODS. ALL RIGHTS RESERVED.</p>
+          <p>© {new Date().getFullYear()} CEEYEM MARINE FOODS. ALL RIGHTS RESERVED.</p>
           <div className="flex items-center gap-6">
             <span>SMALL BATCH SEAFOOD</span>
             <span>•</span>
@@ -241,7 +241,7 @@ export const Footer: React.FC = () => {
           transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
           className="font-serif font-black text-[13vw] leading-[0.78] tracking-tighter text-bucks-cream/90 hover:text-bucks-orange transition-colors duration-700 text-center uppercase whitespace-nowrap cursor-default"
         >
-          CEEYME MARINE FOODS
+          CEEYEM MARINE FOODS
         </motion.h1>
       </div>
     </footer>

@@ -44,7 +44,7 @@ export const StoreLocator: React.FC = () => {
           </div>
           <MaskedText
             tag="h2"
-            text="FIND CEEYME NEAR YOU."
+            text="FIND CEEYEM NEAR YOU."
             charByChar
             delay={0.1}
             highlightWords={['NEAR', 'YOU.']}

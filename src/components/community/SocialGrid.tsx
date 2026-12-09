@@ -11,7 +11,7 @@ const SOCIAL_POSTS = [
     title: 'Pan-seared Tiger Prawns with garlic butter sauce',
     likes: '1.2k',
     comments: '84',
-    tag: '#CeeymeHarvest',
+    tag: '#CeeyemHarvest',
   },
   {
     image: 'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=600&q=80',
@@ -62,7 +62,7 @@ export const SocialGrid: React.FC = () => {
             </div>
             <MaskedText
               tag="h2"
-              text="CEEYME ON YOUR TABLE."
+              text="CEEYEM ON YOUR TABLE."
               charByChar
               delay={0.1}
               highlightWords={['YOUR', 'TABLE.']}
@@ -77,7 +77,7 @@ export const SocialGrid: React.FC = () => {
             rel="noreferrer"
             className="group inline-flex items-center gap-2 mt-4 md:mt-0 px-6 py-3 rounded-full bg-bucks-cream hover:bg-bucks-orange text-bucks-dark hover:text-bucks-dark font-mono font-bold text-xs uppercase tracking-widest shadow-xl transition-all self-start md:self-auto"
           >
-            <RollingText text="FOLLOW @CEEYMEMARINE" />
+            <RollingText text="FOLLOW @CEEYEMMARINE" />
             <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
           </a>
         </div>

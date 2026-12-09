@@ -6,7 +6,11 @@ import { motion } from 'framer-motion';
 
 export const CustomCursor: React.FC = () => {
   const pathname = usePathname();
-  const isErp = pathname?.startsWith('/erp');
+  const isErp =
+    pathname?.startsWith('/erp') ||
+    pathname?.startsWith('/partnership') ||
+    pathname?.startsWith('/founder') ||
+    pathname?.startsWith('/partner');
   const [mousePosition, setMousePosition] = useState({ x: -100, y: -100 });
   const [cursorText, setCursorText] = useState('');
   const [cursorVariant, setCursorVariant] = useState<'default' | 'hover' | 'text' | 'drag'>('default');

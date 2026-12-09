@@ -19,7 +19,7 @@ const STORY_CHAPTERS = [
     tagline: 'We choose seafood based on quality, freshness and consistency.',
     image: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=1000&q=80',
     content:
-      'Not all seafood qualifies for Ceeyme. Less than 8% of harbour landings meet our exacting culinary criteria. Our marine biologists and certified master graders inspect eye clarity, gill coloration, natural muscle tension, and scent. If it is not impeccably fresh, it does not earn the Ceeyme seal.',
+      'Not all seafood qualifies for Ceeyem. Less than 8% of harbour landings meet our exacting culinary criteria. Our marine biologists and certified master graders inspect eye clarity, gill coloration, natural muscle tension, and scent. If it is not impeccably fresh, it does not earn the Ceeyem seal.',
   },
   {
     num: '03',
@@ -27,7 +27,7 @@ const STORY_CHAPTERS = [
     tagline: 'Careful handling and hygienic processing preserve what matters.',
     image: 'https://images.unsplash.com/photo-1509722747041-616f39b57569?auto=format&fit=crop&w=1000&q=80',
     content:
-      'Traditional fish markets subject delicate marine proteins to warm air, chlorine, and crushed contaminated ice. At Ceeyme, catch enters an ozonated, cold sterile environment at 4°C within 90 minutes. We de-scale, precision-portion, and freeze with cryogenic speed to lock in pure ocean essence without a single chemical additive.',
+      'Traditional fish markets subject delicate marine proteins to warm air, chlorine, and crushed contaminated ice. At Ceeyem, catch enters an ozonated, cold sterile environment at 4°C within 90 minutes. We de-scale, precision-portion, and freeze with cryogenic speed to lock in pure ocean essence without a single chemical additive.',
   },
   {
     num: '04',
