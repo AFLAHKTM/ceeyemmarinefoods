@@ -1049,7 +1049,10 @@ export function usePartnershipStore(portalMode: PortalMode = 'both') {
       showAlert('Only the Founder can reset evaluation data.');
       return;
     }
-    commitState(() => createBlankPartnershipState());
+    commitState((prev) => ({
+      ...createBlankPartnershipState(prev.config.startDate),
+      config: prev.config,
+    }));
   }, [role, commitState, showAlert]);
 
   return {

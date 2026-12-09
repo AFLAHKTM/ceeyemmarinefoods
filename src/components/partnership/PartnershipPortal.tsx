@@ -698,7 +698,7 @@ export const PartnershipPortal: React.FC<{ portalMode?: PortalMode }> = ({
                 }}
                 className={`px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1 ${t.pillInactive}`}
               >
-                <Sparkles className="w-3.5 h-3.5" /> Start Blank Day 1
+                <Sparkles className="w-3.5 h-3.5" /> Reset All to 0
               </button>
               <button
                 type="button"

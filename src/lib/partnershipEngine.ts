@@ -453,7 +453,7 @@ export function computePartnershipMetrics(
       : 0;
 
   const deadlineDiscipline =
-    totalTasks > 0
+    completedTasks > 0
       ? clampScore(100 - (missedDeadlinesCount / totalTasks) * 55 - repeatedIncompleteCount * 8)
       : 0;
   const approvalRate =
