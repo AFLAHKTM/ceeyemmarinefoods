@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useId, useMemo, useRef } from 'react';
 import { X, ArrowDownLeft, ArrowUpRight, ShoppingBag, Anchor, Package, Pencil, Trash2, Plus } from 'lucide-react';
 import {
   ErpInventoryItem,
@@ -88,6 +88,9 @@ export const ErpModals: React.FC<ErpModalsProps> = ({
   onUpdateInventoryItem,
   onDeleteInventoryItem,
 }) => {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const dialogTitleId = useId();
+  const saleFieldPrefix = useId();
   const t = getErpTheme(isDark);
   const looseInventory = useMemo(() => inventory.filter((i) => i.unit === 'kg'), [inventory]);
   const packetInventory = useMemo(() => inventory.filter((i) => i.unit === 'pack'), [inventory]);
@@ -230,6 +233,14 @@ export const ErpModals: React.FC<ErpModalsProps> = ({
     }
   };
 
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!activeModal || !dialog) return;
+
+    dialog.showModal();
+    return () => dialog.close();
+  }, [activeModal]);
+
   if (!activeModal) return null;
 
   const isPacketModal = activeModal === 'packet';
@@ -366,8 +377,14 @@ export const ErpModals: React.FC<ErpModalsProps> = ({
     : 'bg-[#F3F8FC] text-[#5A748A] border-[#00629B]/10 hover:text-[#0B253A]';
 
   return (
-    <div
-      className={`fixed inset-0 z-50 flex items-end sm:items-center justify-center backdrop-blur-sm p-0 sm:p-4 ${
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={dialogTitleId}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      className={`fixed inset-0 m-0 h-full w-full max-h-none max-w-none open:flex items-end sm:items-center justify-center backdrop:bg-transparent backdrop-blur-sm p-0 sm:p-4 ${
         isDark ? 'bg-black/75' : 'bg-[#002842]/45'
       }`}
     >
@@ -425,7 +442,7 @@ export const ErpModals: React.FC<ErpModalsProps> = ({
               </span>
             )}
             <div>
-              <h3 className={`font-bold text-base leading-tight ${t.heading}`}>
+              <h3 id={dialogTitleId} className={`font-bold text-base leading-tight ${t.heading}`}>
                 {activeModal === 'sale' && (savedReceiptUrl ? 'Sale recorded' : 'Car Roadside Sale')}
                 {activeModal === 'packet' && 'Packet Sale'}
                 {activeModal === 'purchase' && 'Buy from Wholesale Shop'}
@@ -480,10 +497,11 @@ export const ErpModals: React.FC<ErpModalsProps> = ({
         {isSaleOrPacket && !savedReceiptUrl && (
           <form onSubmit={submitSale} className="p-5 space-y-4">
             <div>
-              <label className={`block text-xs font-semibold mb-1.5 ${t.muted}`}>
+              <label htmlFor={`${saleFieldPrefix}-item`} className={`block text-xs font-semibold mb-1.5 ${t.muted}`}>
                 {isPacketModal ? 'Select Packet Item' : 'Fish in Car'}
               </label>
               <select
+                id={`${saleFieldPrefix}-item`}
                 value={selectedSaleItemId}
                 onChange={(e) => handleSaleItemSelect(e.target.value)}
                 className={modalInputCls}
@@ -501,10 +519,11 @@ export const ErpModals: React.FC<ErpModalsProps> = ({
 
             {selectedSaleItemId === 'custom' && (
               <div>
-                <label className={`block text-xs font-semibold mb-1.5 ${t.muted}`}>
+                <label htmlFor={`${saleFieldPrefix}-name`} className={`block text-xs font-semibold mb-1.5 ${t.muted}`}>
                   {isPacketModal ? 'Packet Name' : 'Fish Name'}
                 </label>
                 <input
+                  id={`${saleFieldPrefix}-name`}
                   type="text"
                   required
                   placeholder={isPacketModal ? 'e.g. Dry Shark Pack (250g)' : 'e.g. Pomfret / Avoli'}
@@ -556,10 +575,11 @@ export const ErpModals: React.FC<ErpModalsProps> = ({
 
             <div className="grid grid-cols-3 gap-2.5">
               <div>
-                <label className={`block text-xs font-semibold mb-1 ${t.muted}`}>
+                <label htmlFor={`${saleFieldPrefix}-quantity`} className={`block text-xs font-semibold mb-1 ${t.muted}`}>
                   Qty ({isPacketModal ? 'pack' : saleUnit})
                 </label>
                 <input
+                  id={`${saleFieldPrefix}-quantity`}
                   type="number"
                   step={isPacketModal ? '1' : '0.25'}
                   min={isPacketModal ? '1' : '0.25'}
@@ -573,10 +593,11 @@ export const ErpModals: React.FC<ErpModalsProps> = ({
                 />
               </div>
               <div>
-                <label className={`block text-xs font-semibold mb-1 ${t.muted}`}>
+                <label htmlFor={`${saleFieldPrefix}-rate`} className={`block text-xs font-semibold mb-1 ${t.muted}`}>
                   Rate/{isPacketModal ? 'pack' : saleUnit}
                 </label>
                 <input
+                  id={`${saleFieldPrefix}-rate`}
                   type="number"
                   min="1"
                   required
@@ -589,10 +610,11 @@ export const ErpModals: React.FC<ErpModalsProps> = ({
                 />
               </div>
               <div>
-                <label className={`block text-xs font-semibold mb-1 ${t.muted}`}>
+                <label htmlFor={`${saleFieldPrefix}-total`} className={`block text-xs font-semibold mb-1 ${t.muted}`}>
                   Final ₹
                 </label>
                 <input
+                  id={`${saleFieldPrefix}-total`}
                   type="number"
                   min="1"
                   placeholder={String(computedSaleTotal)}
@@ -608,10 +630,11 @@ export const ErpModals: React.FC<ErpModalsProps> = ({
             </div>
 
             <div>
-              <label className={`block text-xs font-semibold mb-1.5 ${t.muted}`}>
+              <label htmlFor={`${saleFieldPrefix}-customer`} className={`block text-xs font-semibold mb-1.5 ${t.muted}`}>
                 Customer Name / Spot (optional)
               </label>
               <input
+                id={`${saleFieldPrefix}-customer`}
                 type="text"
                 placeholder="Roadside Customer"
                 value={customerName}
@@ -1190,6 +1213,6 @@ export const ErpModals: React.FC<ErpModalsProps> = ({
           </form>
         )}
       </div>
-    </div>
+    </dialog>
   );
 };
