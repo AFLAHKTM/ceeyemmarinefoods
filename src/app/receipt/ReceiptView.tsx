@@ -33,7 +33,7 @@ export function ReceiptView({ fontClassName }: { fontClassName: string }) {
     setIsExporting(true);
     setExportError(false);
     try {
-      const [{ toCanvas }, { jsPDF, GState }, logo] = await Promise.all([
+      const [{ toCanvas }, { jsPDF }, logo] = await Promise.all([
         import('html-to-image'),
         import('jspdf'),
         fetch('/ceeyem-receipt-logo.png').then(async (response) => {
@@ -65,43 +65,6 @@ export function ReceiptView({ fontClassName }: { fontClassName: string }) {
       pdf.addImage(logo, 'PNG', (width - scaledLogoWidth) / 2, (ticketTop - scaledLogoHeight) / 2, scaledLogoWidth, scaledLogoHeight);
       pdf.addImage(image, 'PNG', 0, ticketTop, width, height);
 
-      if (receipt.isPaid) {
-        const sealWidth = 138;
-        const sealHeight = 49;
-        const sealX = width / 2;
-        const sealY = pageHeight - ticketTop / 2;
-        const angle = 11;
-        const radians = angle * Math.PI / 180;
-        pdf.saveGraphicsState();
-        pdf.setGState(new GState({ opacity: 0.34, 'stroke-opacity': 0.30 }));
-        pdf.setDrawColor('#ffffff');
-        pdf.setTextColor('#ffffff');
-        for (const [inset, lineWidth] of [[0, 2.6], [4.5, 1]]) {
-          const borderWidth = sealWidth - 2 * inset;
-          const borderHeight = sealHeight - 2 * inset;
-          const horizontal = [borderWidth * Math.cos(radians), -borderWidth * Math.sin(radians)];
-          const vertical = [borderHeight * Math.sin(radians), borderHeight * Math.cos(radians)];
-          pdf.setLineWidth(lineWidth);
-          pdf.lines(
-            [horizontal, vertical, horizontal.map((component) => -component)],
-            sealX - (horizontal[0] + vertical[0]) / 2,
-            sealY - (horizontal[1] + vertical[1]) / 2,
-            [1, 1],
-            'S',
-            true,
-          );
-        }
-        pdf.setFont('helvetica', 'bold');
-        pdf.setFontSize(16);
-        const baselineOffset = 8;
-        pdf.text(
-          'RECEIVED',
-          sealX + baselineOffset * Math.sin(radians),
-          sealY + baselineOffset * Math.cos(radians),
-          { align: 'center', baseline: 'middle', angle },
-        );
-        pdf.restoreGraphicsState();
-      }
       pdf.save(`Ceeyem-Receipt-${receipt.invoiceNo.replace(/[^\w-]/g, '_')}.pdf`);
     } catch {
       setExportError(true);
@@ -158,13 +121,24 @@ export function ReceiptView({ fontClassName }: { fontClassName: string }) {
                   <span className="text-sm">TOTAL / <span lang="ml">ആകെ തുക</span></span>
                   <span className="font-mono text-xl tabular-nums">{total}</span>
                 </div>
-                <p className="mt-2 text-right text-xs text-slate-700">
-                  {receipt.isPaid
-                    ? <>Paid / <span lang="ml">പണം ലഭിച്ചു</span> · {receipt.paymentMode}
-                        {receipt.paymentMode !== 'UPI' && <> / <span lang="ml">{malayalamPaymentModes[receipt.paymentMode]}</span></>}
-                      </>
-                    : <>Balance Due / <span lang="ml">അടയ്ക്കാനുള്ള തുക</span> · {total}</>}
-                </p>
+                {receipt.isPaid ? (
+                  <div className="mt-2 flex items-center justify-between gap-3">
+                    <span
+                      aria-hidden="true"
+                      className="ml-1 inline-flex shrink-0 translate-y-2 -rotate-[7deg] items-center rounded-md border-[3px] border-double border-current px-2 py-1 text-sm font-bold leading-none text-[#181f27] opacity-[0.16]"
+                    >
+                      RECEIVED
+                    </span>
+                    <p className="min-w-0 text-right text-xs text-slate-700">
+                      Paid / <span lang="ml">പണം ലഭിച്ചു</span> · {receipt.paymentMode}
+                      {receipt.paymentMode !== 'UPI' && <> / <span lang="ml">{malayalamPaymentModes[receipt.paymentMode]}</span></>}
+                    </p>
+                  </div>
+                ) : (
+                  <p className="mt-2 text-right text-xs text-slate-700">
+                    Balance Due / <span lang="ml">അടയ്ക്കാനുള്ള തുക</span> · {total}
+                  </p>
+                )}
               </section>
 
               <footer className="pt-4 text-center text-xs font-semibold">
