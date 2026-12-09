@@ -41,9 +41,36 @@ export type SharedReceipt = Pick<
   'invoiceNo' | 'timestamp' | 'itemName' | 'quantity' | 'unit' | 'rate' | 'total' | 'paymentMode' | 'isPaid'
 >;
 
+function encodeSharedReceipt(sale: SharedReceipt): string {
+  // Version 1 field order is fixed so links can be decoded without a server lookup.
+  const fields = [
+    sale.invoiceNo, Date.parse(sale.timestamp), sale.itemName, sale.quantity,
+    sale.unit, sale.rate, sale.total, sale.paymentMode, sale.isPaid,
+  ];
+  const bytes = new TextEncoder().encode(JSON.stringify(fields));
+  const binary = Array.from(bytes, (byte) => String.fromCharCode(byte)).join('');
+  return '1.' + btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function decodeCompactReceipt(encoded: string): Partial<SharedReceipt> | null {
+  if (!/^[A-Za-z0-9_-]+$/.test(encoded)) return null;
+  const binary = atob(encoded.replace(/-/g, '+').replace(/_/g, '/'));
+  const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+  const fields = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+  if (!Array.isArray(fields) || fields.length !== 9) return null;
+
+  const [invoiceNo, time, itemName, quantity, unit, rate, total, paymentMode, isPaid] = fields;
+  if (!Number.isFinite(time)) return null;
+  const timestamp = new Date(time).toISOString();
+  return { invoiceNo, timestamp, itemName, quantity, unit, rate, total, paymentMode, isPaid };
+}
+
 export function readSharedReceipt(fragment: string): SharedReceipt | null {
   try {
-    const data: Partial<SharedReceipt> | null = JSON.parse(decodeURIComponent(fragment.slice(1)));
+    const payload = fragment.slice(1);
+    const data: Partial<SharedReceipt> | null = payload.startsWith('1.')
+      ? decodeCompactReceipt(payload.slice(2))
+      : JSON.parse(decodeURIComponent(payload));
     if (
       !data ||
       typeof data.invoiceNo !== 'string' || !data.invoiceNo.trim() ||
@@ -64,18 +91,7 @@ export function saleReceiptUrl(sale: SaleRecord): string | undefined {
   const phone = sale.customerPhone;
   if (!phone || !/^[1-9]\d{7,14}$/.test(phone)) return undefined;
 
-  const receipt: SharedReceipt = {
-    invoiceNo: sale.invoiceNo,
-    timestamp: sale.timestamp,
-    itemName: sale.itemName,
-    quantity: sale.quantity,
-    unit: sale.unit,
-    rate: sale.rate,
-    total: sale.total,
-    paymentMode: sale.paymentMode,
-    isPaid: sale.isPaid,
-  };
-  const receiptLink = `https://ceeyemmarinefoods.vercel.app/receipt#${encodeURIComponent(JSON.stringify(receipt))}`;
+  const receiptLink = `https://ceeyemmarinefoods.vercel.app/receipt#${encodeSharedReceipt(sale)}`;
   const total = receiptCurrency.format(sale.total);
   const message = [
     'Dear Customer,',
