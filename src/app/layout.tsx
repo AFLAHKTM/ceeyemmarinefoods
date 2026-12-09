@@ -37,11 +37,11 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Ceeyme Marine Foods | Fresh From The Sea, Prepared For Modern Life',
+  title: 'Ceeyem Marine Foods | Fresh From The Sea, Prepared For Modern Life',
   description:
     'Contemporary seafood and marine-foods brand. Premium wild-harvested tiger prawns, king seer fish, tender calamari, mud crabs, and chef-crafted ready-to-cook kits delivered unbroken at -18°C.',
   keywords: [
-    'Ceeyme Marine Foods',
+    'Ceeyem Marine Foods',
     'premium seafood',
     'fresh seafood online',
     'frozen seafood delivery',
@@ -53,19 +53,19 @@ export const metadata: Metadata = {
     'wholesale seafood',
     'cold chain seafood delivery',
   ],
-  authors: [{ name: 'Ceeyme Marine Foods' }],
+  authors: [{ name: 'Ceeyem Marine Foods' }],
   openGraph: {
-    title: 'Ceeyme Marine Foods | Fresh From The Sea',
+    title: 'Ceeyem Marine Foods | Fresh From The Sea',
     description:
       'A premium modern marine-food brand delivering exceptional ocean catches with freshness, hygiene, and convenience.',
     url: 'https://ceeyme.com',
-    siteName: 'Ceeyme Marine Foods',
+    siteName: 'Ceeyem Marine Foods',
     images: [
       {
         url: 'https://images.unsplash.com/photo-1559742811-822873691df8?auto=format&fit=crop&w=1200&q=80',
         width: 1200,
         height: 630,
-        alt: 'Ceeyme Marine Foods - Premium Seafood',
+        alt: 'Ceeyem Marine Foods - Premium Seafood',
       },
     ],
     locale: 'en_IN',
@@ -73,7 +73,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Ceeyme Marine Foods | Fresh From The Sea',
+    title: 'Ceeyem Marine Foods | Fresh From The Sea',
     description:
       'A modern, trustworthy seafood brand delivering restaurant-grade marine foods with strict cold-chain integrity.',
     images: ['https://images.unsplash.com/photo-1559742811-822873691df8?auto=format&fit=crop&w=1200&q=80'],
@@ -94,7 +94,7 @@ export default function RootLayout({
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
-    name: 'Ceeyme Marine Foods',
+    name: 'Ceeyem Marine Foods',
     url: 'https://ceeyme.com',
     logo: 'https://ceeyme.com/logo.png',
     description: 'A contemporary marine-food brand delivering fresh, hygienic, and responsibly caught seafood.',
