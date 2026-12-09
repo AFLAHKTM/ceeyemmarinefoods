@@ -11,6 +11,14 @@ import {
   type SharedReceipt,
 } from '../../components/erp/saleReceipt';
 
+const receiptTime = new Intl.DateTimeFormat('en-US', {
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hourCycle: 'h12',
+  timeZone: 'Asia/Kolkata',
+});
+
 export function ReceiptView({ fontClassName }: { fontClassName: string }) {
   const [receipt, setReceipt] = useState<SharedReceipt | null>();
   const [isExporting, setIsExporting] = useState(false);
@@ -89,6 +97,7 @@ export function ReceiptView({ fontClassName }: { fontClassName: string }) {
                 {([
                   ['Bill No.', 'ബിൽ നമ്പർ', receipt.invoiceNo],
                   ['Date', 'തീയതി', receiptDate.format(new Date(receipt.timestamp))],
+                  ['Time', 'സമയം', receiptTime.format(new Date(receipt.timestamp))],
                 ] as const).map(([label, translation, value]) => (
                   <div key={label} className="flex items-baseline justify-between gap-2">
                     <dt>{label} / <span lang="ml">{translation}</span></dt>
