@@ -95,23 +95,27 @@ export function saleReceiptUrl(sale: SaleRecord): string | undefined {
   const total = receiptCurrency.format(sale.total);
   const message = [
     'Dear Customer,',
-    'പ്രിയ ഉപഭോക്താവേ,',
     '',
     'Thank you for shopping with Ceeyem Marine Foods.',
-    'സീയെം മറൈൻ ഫുഡ്‌സിൽ നിന്ന് വാങ്ങിയതിന് നന്ദി.',
     '',
-    `Bill No. / ബിൽ നമ്പർ: ${sale.invoiceNo}`,
-    `*Total / ആകെ തുക: ${total}*`,
-    sale.isPaid
-      ? 'Payment status / പണമടച്ച നില: Paid / പണം ലഭിച്ചു'
-      : `Balance due / അടയ്ക്കാനുള്ള തുക: ${total}`,
+    `Bill No. — ${sale.invoiceNo}`,
+    `Total — ${total}`,
+    `Payment Status — ${sale.isPaid ? 'Paid' : 'Payment Due'}`,
     '',
-    'View or save your receipt using the link below.',
-    'രസീത് കാണാനോ സേവ് ചെയ്യാനോ താഴെയുള്ള ലിങ്ക് ഉപയോഗിക്കുക.',
+    'പ്രിയ ഉപഭോക്താവേ,',
+    '',
+    'Ceeyem മറൈൻ ഫുഡ്‌സിൽ നിന്ന് വാങ്ങിയതിന് നന്ദി.',
+    '',
+    `ബിൽ നമ്പർ — ${sale.invoiceNo}`,
+    `ആകെ തുക — ${total}`,
+    `പണമടച്ച നില — ${sale.isPaid ? 'പണം ലഭിച്ചു' : 'പണം അടയ്ക്കാനുണ്ട്'}`,
+    '',
+    'Use the link below to view or save your receipt.',
+    'രസീത് കാണാനോ സൂക്ഷിക്കാനോ താഴെയുള്ള ലിങ്ക് ഉപയോഗിക്കുക.',
     receiptLink,
     '',
     'Regards / സ്നേഹപൂർവ്വം,',
-    '*Ceeyem Marine Foods*',
+    'Ceeyem Marine Foods',
   ].join('\n');
 
   return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
