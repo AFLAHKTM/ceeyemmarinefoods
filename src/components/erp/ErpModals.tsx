@@ -148,8 +148,8 @@ export const ErpModals: React.FC<ErpModalsProps> = ({
   // Sync preselected item when opening sale or packet modal
   useEffect(() => {
     if (activeModal === 'sale') {
-      const targetList = looseInventory.length > 0 ? looseInventory : inventory;
-      const targetId = preselectedItemId || targetList[0]?.id || 'custom';
+      const targetId = looseInventory.find((item) => item.id === preselectedItemId)?.id
+        ?? looseInventory[0]?.id ?? 'custom';
       setSelectedSaleItemId(targetId);
       const match = inventory.find((i) => i.id === targetId);
       setSaleUnit(match?.unit || 'kg');
@@ -158,8 +158,8 @@ export const ErpModals: React.FC<ErpModalsProps> = ({
       setFinalTotalOverride('');
     }
     if (activeModal === 'packet') {
-      const targetList = packetInventory.length > 0 ? packetInventory : inventory;
-      const targetId = preselectedItemId || targetList[0]?.id || 'custom';
+      const targetId = packetInventory.find((item) => item.id === preselectedItemId)?.id
+        ?? packetInventory[0]?.id ?? 'custom';
       setSelectedSaleItemId(targetId);
       const match = inventory.find((i) => i.id === targetId);
       setSaleUnit('pack');

@@ -11,7 +11,7 @@ import {
   CashCategory,
   TimeframeFilter,
 } from '../../types/erp';
-import { INITIAL_ERP_STATE, DEFAULT_PACKET_ITEMS } from '../../data/erp';
+import { INITIAL_ERP_STATE, LEGACY_DEMO_ITEM_IDS } from '../../data/erp';
 
 const LEGACY_STORAGE_KEY = 'seayem_retail_erp_v1';
 const STORAGE_KEY = 'seayem_retail_erp_v2';
@@ -76,41 +76,24 @@ export function useErpStore() {
 
   useEffect(() => {
     try {
-      const rawV2 = localStorage.getItem(STORAGE_KEY);
-      if (rawV2) {
-        const parsed = JSON.parse(rawV2) as ErpState;
-        if (parsed && Array.isArray(parsed.sales) && Array.isArray(parsed.cashbook)) {
-          const hasPackets = parsed.inventory?.some((item) => item.unit === 'pack');
+      const raw = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LEGACY_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Partial<ErpState> | null;
+        if (parsed) {
           setState({
-            ...parsed,
-            inventory: hasPackets
-              ? parsed.inventory
-              : [...(parsed.inventory || []), ...DEFAULT_PACKET_ITEMS],
+            shopName: parsed.shopName || INITIAL_ERP_STATE.shopName,
+            wholesaleShopName: parsed.wholesaleShopName || INITIAL_ERP_STATE.wholesaleShopName,
+            inventory: Array.isArray(parsed.inventory)
+              ? parsed.inventory.filter((item) => !LEGACY_DEMO_ITEM_IDS.has(item.id))
+              : [],
+            sales: Array.isArray(parsed.sales) ? parsed.sales : [],
+            purchases: Array.isArray(parsed.purchases) ? parsed.purchases : [],
+            cashbook: Array.isArray(parsed.cashbook) ? parsed.cashbook : [],
           });
-        }
-      } else {
-        // One-time migration from v1: preserve user-managed inventory catalog while clearing all financial records
-        const rawV1 = localStorage.getItem(LEGACY_STORAGE_KEY);
-        if (rawV1) {
-          const parsedV1 = JSON.parse(rawV1) as ErpState;
-          if (parsedV1 && Array.isArray(parsedV1.inventory)) {
-            const hasPackets = parsedV1.inventory.some((item) => item.unit === 'pack');
-            setState({
-              ...INITIAL_ERP_STATE,
-              shopName: parsedV1.shopName || INITIAL_ERP_STATE.shopName,
-              wholesaleShopName: parsedV1.wholesaleShopName || INITIAL_ERP_STATE.wholesaleShopName,
-              inventory: hasPackets
-                ? parsedV1.inventory
-                : [...parsedV1.inventory, ...DEFAULT_PACKET_ITEMS],
-              sales: [],
-              purchases: [],
-              cashbook: [],
-            });
-          }
         }
       }
     } catch {
-      // Fallback to initial seed state if localStorage is unavailable or malformed
+      // Use the initial state if localStorage is unavailable or malformed.
     } finally {
       setIsHydrated(true);
     }
@@ -469,15 +452,6 @@ export function useErpStore() {
     }));
   }, []);
 
-  const resetDemoData = useCallback(() => {
-    setState(INITIAL_ERP_STATE);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_ERP_STATE));
-    } catch {
-      // Ignore storage error
-    }
-  }, []);
-
   return {
     state,
     isHydrated,
@@ -493,6 +467,5 @@ export function useErpStore() {
     addInventoryItem,
     updateInventoryItem,
     deleteInventoryItem,
-    resetDemoData,
   };
 }
