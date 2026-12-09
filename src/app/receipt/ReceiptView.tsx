@@ -116,16 +116,16 @@ export function ReceiptView({ fontClassName }: { fontClassName: string }) {
                 </dl>
               </section>
 
-              <section className="border-b border-dashed border-slate-400 py-4">
+              <section className="relative border-b border-dashed border-slate-400 py-4">
                 <div className="flex items-baseline justify-between gap-2 font-bold">
                   <span className="text-sm">TOTAL / <span lang="ml">ആകെ തുക</span></span>
                   <span className="font-mono text-xl tabular-nums">{total}</span>
                 </div>
                 {receipt.isPaid ? (
-                  <div className="mt-2 flex items-center justify-between gap-3">
+                  <div className="mt-2 flex min-h-7 items-center justify-end pl-28">
                     <span
                       aria-hidden="true"
-                      className="ml-1 inline-flex shrink-0 translate-y-2 -rotate-[7deg] items-center rounded-md border-[3px] border-double border-current px-2 py-1 text-sm font-bold leading-none text-[#181f27] opacity-[0.16]"
+                      className="absolute bottom-0 left-1 inline-flex translate-y-1/2 -rotate-[7deg] items-center rounded-md border-[3px] border-double border-current px-2 py-1 text-sm font-bold leading-none text-[#181f27] opacity-[0.16]"
                     >
                       RECEIVED
                     </span>
