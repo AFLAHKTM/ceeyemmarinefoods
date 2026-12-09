@@ -72,7 +72,7 @@ export const SocialGrid: React.FC = () => {
           </div>
 
           <a
-            href="https://instagram.com"
+            href="https://instagram.com/ceeymemarine"
             target="_blank"
             rel="noreferrer"
             className="group inline-flex items-center gap-2 mt-4 md:mt-0 px-6 py-3 rounded-full bg-bucks-cream hover:bg-bucks-orange text-bucks-dark hover:text-bucks-dark font-mono font-bold text-xs uppercase tracking-widest shadow-xl transition-all self-start md:self-auto"
@@ -85,11 +85,8 @@ export const SocialGrid: React.FC = () => {
         {/* 6-Item Aesthetic Image Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
           {SOCIAL_POSTS.map((post, idx) => (
-            <a
+            <div
               key={idx}
-              href="https://instagram.com"
-              target="_blank"
-              rel="noreferrer"
               className="group relative aspect-square rounded-2xl overflow-hidden bg-bucks-card border border-bucks-cream/15 hover:border-bucks-cream/40 transition-all duration-300 shadow-md block"
             >
               <div
@@ -117,7 +114,7 @@ export const SocialGrid: React.FC = () => {
                   </div>
                 </div>
               </div>
-            </a>
+            </div>
           ))}
         </div>
       </div>
