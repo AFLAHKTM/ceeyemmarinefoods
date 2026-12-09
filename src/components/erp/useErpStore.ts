@@ -134,6 +134,7 @@ export function useErpStore() {
       rate: number;
       finalTotal?: number;
       customerName: string;
+      customerPhone?: string;
       paymentMode: PaymentMode;
     }) => {
       const id = `sale-${Date.now()}`;
@@ -155,6 +156,7 @@ export function useErpStore() {
         rate: payload.rate,
         total,
         customerName: payload.customerName.trim() || 'Roadside Customer',
+        customerPhone: payload.customerPhone,
         paymentMode: payload.paymentMode,
         isPaid,
         timestamp,
@@ -183,6 +185,7 @@ export function useErpStore() {
         sales: [newSale, ...prev.sales],
         cashbook: newCash ? [newCash, ...prev.cashbook] : prev.cashbook,
       }));
+      return newSale;
     },
     []
   );

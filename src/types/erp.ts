@@ -36,6 +36,7 @@ export interface SaleRecord {
   rate: number;
   total: number;
   customerName: string;
+  customerPhone?: string;
   paymentMode: PaymentMode;
   isPaid: boolean;
   timestamp: string; // ISO string
