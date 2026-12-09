@@ -45,25 +45,30 @@ export function saleReceiptUrl(sale: SaleRecord): string | undefined {
   const date = new Date(sale.timestamp);
   const itemName = sale.itemName.replace(/\s+/g, ' ').trim();
   const malayalamName = malayalamItemNames.get(itemName);
-  const item = malayalamName ? `${malayalamName} · ${itemName}` : itemName;
-  const unit = sale.unit === 'kg' ? 'കിലോ' : 'പാക്കറ്റ്';
+  const item = malayalamName ? `${itemName} / ${malayalamName}` : itemName;
+  const unit = sale.unit === 'kg' ? 'kg / കിലോ' : 'pack / പാക്കറ്റ്';
+  const paymentMode = malayalamPaymentModes[sale.paymentMode];
+  const paidVia = paymentMode === sale.paymentMode
+    ? paymentMode
+    : `${sale.paymentMode} / ${paymentMode}`;
   const message = [
     '*CEEYEM MARINE FOODS*',
-    'വിൽപ്പന രസീത് · Sales Receipt',
+    'Sales Receipt / വിൽപ്പന രസീത്',
     '',
-    `ബിൽ നമ്പർ · ${sale.invoiceNo}`,
-    ...(Number.isNaN(date.getTime()) ? [] : [`തീയതി · ${receiptDate.format(date)}`]),
+    `Bill No. / ബിൽ നമ്പർ: ${sale.invoiceNo}`,
+    ...(Number.isNaN(date.getTime()) ? [] : [`Date / തീയതി: ${receiptDate.format(date)}`]),
     '',
-    `ഇനം · ${item}`,
-    `അളവ് · ${sale.quantity} ${unit}`,
-    `നിരക്ക് · ${rate} / ${unit}`,
+    `Item / ഇനം: ${item}`,
+    `Quantity / അളവ്: ${sale.quantity} ${unit}`,
+    `Unit Price / യൂണിറ്റ് നിരക്ക്: ${rate} / ${sale.unit}`,
     '',
-    `*ആകെ തുക · ${total}*`,
+    `*Total / ആകെ തുക: ${total}*`,
     sale.isPaid
-      ? `പണം ലഭിച്ചു · ${malayalamPaymentModes[sale.paymentMode]}`
-      : `*അടയ്ക്കാനുള്ള തുക · ${total}*`,
+      ? `Paid via / പണം ലഭിച്ച രീതി: ${paidVia}`
+      : `*Balance Due / അടയ്ക്കാനുള്ള തുക: ${total}*`,
     '',
-    'ഞങ്ങളിൽ നിന്ന് വാങ്ങിയതിന് നന്ദി!',
+    'Thank you for shopping with us.',
+    'ഞങ്ങളിൽ നിന്ന് വാങ്ങിയതിന് നന്ദി.',
   ].join('\n');
 
   return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
