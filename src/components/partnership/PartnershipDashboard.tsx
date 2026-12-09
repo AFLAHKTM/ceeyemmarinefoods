@@ -99,12 +99,23 @@ export const PartnershipDashboard: React.FC<Props> = ({
                 isDark ? 'text-[#F5F0E6]' : 'text-white'
               }`}
             >
-              Is {state.config.partnerName} ready to be your long-term partner?
+              {role === 'founder'
+                ? `Is ${state.config.partnerName} ready to be your long-term partner?`
+                : `Welcome, ${state.config.partnerName}`}
             </h2>
 
             <p className={`text-sm leading-relaxed ${isDark ? 'text-[#B5B0A6]' : 'text-white/90'}`}>
-              Track daily work, shop visits, real paid sales, and money discipline over 60 days.
-              Scores guide you — <strong>the final decision is always yours.</strong>
+              {role === 'founder' ? (
+                <>
+                  Track daily work, shop visits, real paid sales, and money discipline over 60 days.
+                  Scores guide you — <strong>the final decision is always yours.</strong>
+                </>
+              ) : (
+                <>
+                  Submit your daily check-in before end of day, complete assigned tasks, and record
+                  Malappuram shop visits and collections.
+                </>
+              )}
             </p>
           </div>
 
@@ -118,7 +129,7 @@ export const PartnershipDashboard: React.FC<Props> = ({
               }`}
             >
               <div className={`text-xs font-medium ${isDark ? 'text-[#9E9990]' : 'text-white/80'}`}>
-                Overall Score
+                {role === 'founder' ? 'Overall Score' : 'My Performance'}
               </div>
               <div
                 className={`font-heading text-3xl font-black mt-0.5 ${
@@ -128,7 +139,15 @@ export const PartnershipDashboard: React.FC<Props> = ({
                 {metrics.overallScore}
                 <span className="text-base font-normal opacity-75"> / 100</span>
               </div>
-              <div className="text-xs font-semibold mt-0.5">{metrics.readinessBand}</div>
+              {role === 'founder' ? (
+                <div className="text-xs font-semibold mt-0.5">{metrics.readinessBand}</div>
+              ) : (
+                <div className="text-xs font-semibold mt-0.5">
+                  {metrics.approvedTasks + metrics.presentDays > 0
+                    ? `${metrics.presentDays} approved day${metrics.presentDays === 1 ? '' : 's'}`
+                    : 'Day 1 Started'}
+                </div>
+              )}
             </div>
 
             <button

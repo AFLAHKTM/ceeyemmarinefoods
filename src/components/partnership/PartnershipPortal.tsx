@@ -181,16 +181,20 @@ export const PartnershipPortal: React.FC<{ portalMode?: PortalMode }> = ({
     },
     {
       id: 'evaluation',
-      label: 'Scorecard',
+      label: store.role === 'founder' ? 'Scorecard' : 'My Score',
       shortLabel: 'Score',
       icon: <Award className="w-4 h-4" />,
     },
-    {
-      id: 'decision',
-      label: 'Final Decision',
-      shortLabel: 'Decide',
-      icon: <Scale className="w-4 h-4" />,
-    },
+    ...(store.role === 'founder'
+      ? [
+          {
+            id: 'decision' as const,
+            label: 'Final Decision',
+            shortLabel: 'Decide',
+            icon: <Scale className="w-4 h-4" />,
+          },
+        ]
+      : []),
   ];
 
   const activeTabMeta = tabs.find((x) => x.id === activeTab) || tabs[0];

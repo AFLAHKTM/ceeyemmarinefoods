@@ -299,7 +299,7 @@ export function computePartnershipMetrics(
   const attendancePct =
     expectedWorkingDays > 0
       ? clampScore((presentUnits / expectedWorkingDays) * 100)
-      : 100;
+      : 0;
   const submittedReportsCount = state.dailyReports.length;
   const eodSubmissionRate =
     submittedReportsCount > 0
@@ -664,7 +664,7 @@ export function computePartnershipMetrics(
     const attRate =
       expectedDaysInWeek > 0
         ? clampScore((presentInWeek / expectedDaysInWeek) * 100)
-        : 100;
+        : 0;
     const visitsCount = weekReports.reduce((s, r) => s + r.retailerVisitsCount, 0);
     const collectedAmount = weekReports.reduce(
       (s, r) => s + r.paymentCollectionsAmount,
