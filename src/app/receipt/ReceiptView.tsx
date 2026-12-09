@@ -66,30 +66,33 @@ export function ReceiptView({ fontClassName }: { fontClassName: string }) {
       pdf.addImage(image, 'PNG', 0, ticketTop, width, height);
 
       if (receipt.isPaid) {
-        const sealWidth = 102;
-        const sealHeight = 28;
+        const sealWidth = 138;
+        const sealHeight = 49;
         const sealX = width / 2;
         const sealY = pageHeight - ticketTop / 2;
-        const angle = 10;
+        const angle = 11;
         const radians = angle * Math.PI / 180;
-        const horizontal = [sealWidth * Math.cos(radians), -sealWidth * Math.sin(radians)];
-        const vertical = [sealHeight * Math.sin(radians), sealHeight * Math.cos(radians)];
         pdf.saveGraphicsState();
-        pdf.setGState(new GState({ opacity: 0.32, 'stroke-opacity': 0.28 }));
+        pdf.setGState(new GState({ opacity: 0.34, 'stroke-opacity': 0.30 }));
         pdf.setDrawColor('#ffffff');
         pdf.setTextColor('#ffffff');
-        pdf.setLineWidth(1);
-        pdf.lines(
-          [horizontal, vertical, horizontal.map((component) => -component)],
-          sealX - (horizontal[0] + vertical[0]) / 2,
-          sealY - (horizontal[1] + vertical[1]) / 2,
-          [1, 1],
-          'S',
-          true,
-        );
+        for (const [inset, lineWidth] of [[0, 2.6], [4.5, 1]]) {
+          const borderWidth = sealWidth - 2 * inset;
+          const borderHeight = sealHeight - 2 * inset;
+          const horizontal = [borderWidth * Math.cos(radians), -borderWidth * Math.sin(radians)];
+          const vertical = [borderHeight * Math.sin(radians), borderHeight * Math.cos(radians)];
+          pdf.setLineWidth(lineWidth);
+          pdf.lines(
+            [horizontal, vertical, horizontal.map((component) => -component)],
+            sealX - (horizontal[0] + vertical[0]) / 2,
+            sealY - (horizontal[1] + vertical[1]) / 2,
+            [1, 1],
+            'S',
+            true,
+          );
+        }
         pdf.setFont('helvetica', 'bold');
-        pdf.setFontSize(10);
-        pdf.setCharSpace(1.4);
+        pdf.setFontSize(16);
         pdf.text('RECEIVED', sealX, sealY, { align: 'center', baseline: 'middle', angle });
         pdf.restoreGraphicsState();
       }
