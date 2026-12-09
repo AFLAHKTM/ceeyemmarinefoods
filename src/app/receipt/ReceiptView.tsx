@@ -104,6 +104,17 @@ export function ReceiptView({ fontClassName }: { fontClassName: string }) {
                     <dd className="min-w-0 break-words text-right font-mono font-semibold">{value}</dd>
                   </div>
                 ))}
+                {receipt.customerName && (
+                  <div className="flex items-baseline justify-between gap-2">
+                    <dt>Customer Name / <span lang="ml">ഉപഭോക്താവിന്റെ പേര്</span></dt>
+                    <dd
+                      lang={/[\u0D00-\u0D7F]/.test(receipt.customerName) ? 'ml' : undefined}
+                      className="min-w-0 max-w-[55%] text-right font-semibold [overflow-wrap:anywhere]"
+                    >
+                      {receipt.customerName}
+                    </dd>
+                  </div>
+                )}
               </dl>
 
               <section className="border-b border-dashed border-slate-400 py-4">

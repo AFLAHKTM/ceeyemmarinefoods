@@ -39,14 +39,16 @@ export function normalizeCustomerPhone(input: string): string | undefined {
 export type SharedReceipt = Pick<
   SaleRecord,
   'invoiceNo' | 'timestamp' | 'itemName' | 'quantity' | 'unit' | 'rate' | 'total' | 'paymentMode' | 'isPaid'
->;
+> & { customerName?: string };
 
 function encodeSharedReceipt(sale: SharedReceipt): string {
   // Version 1 field order is fixed so links can be decoded without a server lookup.
+  const customerName = sale.customerName?.trim().replace(/\s+/g, ' ');
   const fields = [
     sale.invoiceNo, Date.parse(sale.timestamp), sale.itemName, sale.quantity,
     sale.unit, sale.rate, sale.total, sale.paymentMode, sale.isPaid,
   ];
+  if (customerName && customerName !== 'Roadside Customer') fields.push(customerName);
   const bytes = new TextEncoder().encode(JSON.stringify(fields));
   const binary = Array.from(bytes, (byte) => String.fromCharCode(byte)).join('');
   return '1.' + btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -57,12 +59,12 @@ function decodeCompactReceipt(encoded: string): Partial<SharedReceipt> | null {
   const binary = atob(encoded.replace(/-/g, '+').replace(/_/g, '/'));
   const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
   const fields = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
-  if (!Array.isArray(fields) || fields.length !== 9) return null;
+  if (!Array.isArray(fields) || (fields.length !== 9 && fields.length !== 10)) return null;
 
-  const [invoiceNo, time, itemName, quantity, unit, rate, total, paymentMode, isPaid] = fields;
+  const [invoiceNo, time, itemName, quantity, unit, rate, total, paymentMode, isPaid, customerName] = fields;
   if (!Number.isFinite(time)) return null;
   const timestamp = new Date(time).toISOString();
-  return { invoiceNo, timestamp, itemName, quantity, unit, rate, total, paymentMode, isPaid };
+  return { invoiceNo, timestamp, itemName, quantity, unit, rate, total, paymentMode, isPaid, customerName };
 }
 
 export function readSharedReceipt(fragment: string): SharedReceipt | null {
@@ -79,6 +81,7 @@ export function readSharedReceipt(fragment: string): SharedReceipt | null {
       (data.unit !== 'kg' && data.unit !== 'pack') ||
       ![data.quantity, data.rate, data.total].every(Number.isFinite) ||
       typeof data.isPaid !== 'boolean' ||
+      (data.customerName !== undefined && typeof data.customerName !== 'string') ||
       !data.paymentMode || !Object.hasOwn(malayalamPaymentModes, data.paymentMode)
     ) return null;
     return data as SharedReceipt;
