@@ -36,18 +36,18 @@ export function ReceiptView({ fontClassName }: { fontClassName: string }) {
       const [{ toCanvas }, { jsPDF, GState }, logo] = await Promise.all([
         import('html-to-image'),
         import('jspdf'),
-        fetch('/ceeyem-receipt-logo.webp').then(async (response) => {
+        fetch('/ceeyem-receipt-logo.png').then(async (response) => {
           if (!response.ok) throw new Error('Receipt logo unavailable');
           return new Uint8Array(await response.arrayBuffer());
         }),
         document.fonts.ready,
       ]);
       const { width, height } = ticket.getBoundingClientRect();
+      const image = await toCanvas(ticket, { width, height, pixelRatio: 3 });
       const logoWidth = Math.min(width * 0.48, 190);
-      const logoHeight = logoWidth * 663 / 1536;
+      const logoHeight = logoWidth * 0.32;
       const pageHeight = Math.max(height + 2 * (logoHeight + 24), width * 1.95);
       const ticketTop = (pageHeight - height) / 2;
-      const image = await toCanvas(ticket, { width, height, pixelRatio: 3 });
       const pdf = new jsPDF({
         orientation: 'portrait',
         format: [width, pageHeight],
@@ -58,23 +58,39 @@ export function ReceiptView({ fontClassName }: { fontClassName: string }) {
       pdf.setProperties({ title: `Ceeyem Marine Foods Receipt ${receipt.invoiceNo}` });
       pdf.setFillColor('#016ca5');
       pdf.rect(0, 0, width, pageHeight, 'F');
-      pdf.addImage(logo, 'WEBP', (width - logoWidth) / 2, (ticketTop - logoHeight) / 2, logoWidth, logoHeight);
+      const logoSize = pdf.getImageProperties(logo);
+      const logoScale = Math.min(logoWidth / logoSize.width, logoHeight / logoSize.height);
+      const scaledLogoWidth = logoSize.width * logoScale;
+      const scaledLogoHeight = logoSize.height * logoScale;
+      pdf.addImage(logo, 'PNG', (width - scaledLogoWidth) / 2, (ticketTop - scaledLogoHeight) / 2, scaledLogoWidth, scaledLogoHeight);
       pdf.addImage(image, 'PNG', 0, ticketTop, width, height);
 
       if (receipt.isPaid) {
         const sealWidth = 102;
         const sealHeight = 28;
-        const sealTop = pageHeight - (ticketTop + sealHeight) / 2;
+        const sealX = width / 2;
+        const sealY = pageHeight - ticketTop / 2;
+        const angle = 10;
+        const radians = angle * Math.PI / 180;
+        const horizontal = [sealWidth * Math.cos(radians), -sealWidth * Math.sin(radians)];
+        const vertical = [sealHeight * Math.sin(radians), sealHeight * Math.cos(radians)];
         pdf.saveGraphicsState();
-        pdf.setGState(new GState({ opacity: 0.44, 'stroke-opacity': 0.44 }));
+        pdf.setGState(new GState({ opacity: 0.32, 'stroke-opacity': 0.28 }));
         pdf.setDrawColor('#ffffff');
         pdf.setTextColor('#ffffff');
         pdf.setLineWidth(1);
-        pdf.roundedRect((width - sealWidth) / 2, sealTop, sealWidth, sealHeight, 4, 4, 'S');
+        pdf.lines(
+          [horizontal, vertical, horizontal.map((component) => -component)],
+          sealX - (horizontal[0] + vertical[0]) / 2,
+          sealY - (horizontal[1] + vertical[1]) / 2,
+          [1, 1],
+          'S',
+          true,
+        );
         pdf.setFont('helvetica', 'bold');
         pdf.setFontSize(10);
         pdf.setCharSpace(1.4);
-        pdf.text('RECEIVED', width / 2, sealTop + sealHeight / 2, { align: 'center', baseline: 'middle' });
+        pdf.text('RECEIVED', sealX, sealY, { align: 'center', baseline: 'middle', angle });
         pdf.restoreGraphicsState();
       }
       pdf.save(`Ceeyem-Receipt-${receipt.invoiceNo.replace(/[^\w-]/g, '_')}.pdf`);
