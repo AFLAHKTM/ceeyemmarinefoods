@@ -24,7 +24,7 @@ export function ReceiptView({ fontClassName }: { fontClassName: string }) {
   const total = receipt && receiptCurrency.format(receipt.total);
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-7 bg-[#183fe0] px-5 py-12 text-[#181f27] print:block print:min-h-0 print:bg-white print:p-0">
+    <main className="flex min-h-screen flex-col items-center justify-center gap-7 bg-[#016ca5] px-5 py-12 text-[#181f27] print:block print:min-h-0 print:bg-white print:p-0">
       <article className={`${styles.paper} ${fontClassName} w-full max-w-sm bg-white px-5 py-7 sm:px-8 print:mx-auto print:max-w-md`}>
         <header className="pb-5 text-center">
           <p className="text-[11px] font-bold uppercase tracking-[0.16em]">Ceeyem Marine Foods</p>
