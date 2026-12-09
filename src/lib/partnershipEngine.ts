@@ -259,8 +259,10 @@ export function computePartnershipMetrics(
     }
 
     if (report) {
-      if (report.attendanceStatus === 'present') presentUnits += 1;
-      else if (report.attendanceStatus === 'half_day') presentUnits += 0.5;
+      if (report.founderStatus === 'approved') {
+        if (report.attendanceStatus === 'present') presentUnits += 1;
+        else if (report.attendanceStatus === 'half_day') presentUnits += 0.5;
+      }
       if (report.submittedBeforeEod) eodCount += 1;
       if (report.workingHours > 0) {
         totalHours += report.workingHours;
@@ -620,9 +622,12 @@ export function computePartnershipMetrics(
       const isSun = new Date(yy, (mm || 1) - 1, dd || 1).getDay() === 0;
       return !isSun || Boolean(d.report);
     }).length;
-    const presentInWeek = weekReports.filter(
-      (r) => r.attendanceStatus === 'present'
-    ).length;
+    const presentInWeek = weekReports.reduce((sum, r) => {
+      if (r.founderStatus !== 'approved') return sum;
+      if (r.attendanceStatus === 'present') return sum + 1;
+      if (r.attendanceStatus === 'half_day') return sum + 0.5;
+      return sum;
+    }, 0);
     const attRate =
       expectedDaysInWeek > 0
         ? clampScore((presentInWeek / expectedDaysInWeek) * 100)

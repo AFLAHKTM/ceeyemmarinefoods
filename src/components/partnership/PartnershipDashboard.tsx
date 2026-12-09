@@ -311,7 +311,7 @@ export const PartnershipDashboard: React.FC<Props> = ({
             {metrics.attendancePct}%
           </div>
           <div className={`text-xs mt-1 ${t.muted}`}>
-            {metrics.presentDays} of {metrics.expectedWorkingDays} workdays logged
+            {metrics.presentDays} of {metrics.expectedWorkingDays} workdays approved
           </div>
         </button>
 

@@ -248,8 +248,8 @@ export const DailyActivityView: React.FC<Props> = ({
           </h2>
           <p className={`text-sm mt-1 ${t.muted}`}>
             {todayReport
-              ? `Today's report (${todayIso}) is submitted. The Founder reviews and approves each workday.`
-              : `Today's report (${todayIso}) has not been submitted yet. Please submit before ending your workday.`}
+              ? `Today's report (${todayIso}) is submitted. Attendance is added only after the Founder approves the report.`
+              : `Today's report (${todayIso}) has not been submitted yet. Attendance is added only after the Founder approves it.`}
           </p>
         </div>
 
