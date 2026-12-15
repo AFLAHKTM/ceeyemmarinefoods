@@ -9,6 +9,7 @@ import { pushToRealtimeDb } from '../../lib/firebase';
 
 export const CheckoutModal: React.FC = () => {
   const { isCheckoutModalOpen, setIsCheckoutModalOpen, items, bundles, subtotal, clearCart, setIsCartOpen } = useCart();
+  const [submission, setSubmission] = useState<'idle' | 'saving' | 'error'>('idle');
   const [isOrdered, setIsOrdered] = useState(false);
   const [orderNumber, setOrderNumber] = useState('');
   const [address, setAddress] = useState({
@@ -36,9 +37,11 @@ export const CheckoutModal: React.FC = () => {
 
   if (!isCheckoutModalOpen) return null;
 
-  const handlePlaceOrder = (e: React.FormEvent) => {
+  const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault();
-    void pushToRealtimeDb('storefront/orders', {
+    if (submission === 'saving') return;
+    setSubmission('saving');
+    const result = await pushToRealtimeDb('storefront/orders', {
       orderNumber,
       customer: address,
       items: items.map((item) => ({
@@ -57,6 +60,8 @@ export const CheckoutModal: React.FC = () => {
       subtotal,
       status: 'pending_cold_dispatch',
     });
+    setSubmission(result.ok ? 'idle' : 'error');
+    if (!result.ok) return;
     setIsOrdered(true);
     clearCart();
     setIsCartOpen(false);
@@ -196,12 +201,17 @@ export const CheckoutModal: React.FC = () => {
                   </div>
                 </div>
 
+                {submission === 'error' && (
+                  <p role="alert" className="mb-2 text-sm text-amber-200">Could not save your order. Check your details and try again.</p>
+                )}
                 <button
                   type="submit"
+                  disabled={submission === 'saving'}
+                  aria-busy={submission === 'saving'}
                   className="w-full py-4 rounded-full bg-bucks-orange hover:bg-bucks-cream hover:text-bucks-dark text-bucks-dark font-mono font-bold text-xs uppercase tracking-widest flex items-center justify-center gap-2 shadow-2xl transition-all active:scale-98"
                 >
                   <CreditCard className="w-4 h-4" />
-                  <RollingText text="CONFIRM & DISPATCH COLD ORDER" />
+                  {submission === 'saving' ? 'SAVING…' : <RollingText text="CONFIRM & DISPATCH COLD ORDER" />}
                 </button>
               </form>
             </div>

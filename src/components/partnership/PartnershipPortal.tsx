@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
+import { DatabaseAccessNotice } from '../DatabaseAccessNotice';
 import {
   LayoutGrid,
   CalendarCheck,
@@ -198,6 +199,10 @@ export const PartnershipPortal: React.FC<{ portalMode?: PortalMode }> = ({
   ];
 
   const activeTabMeta = tabs.find((x) => x.id === activeTab) || tabs[0];
+
+  if (store.syncStatus !== 'connected') {
+    return <DatabaseAccessNotice status={store.syncStatus} />;
+  }
 
   if (!store.isAuthReady) {
     return (

@@ -9,6 +9,7 @@ import { pushToRealtimeDb } from '../../lib/firebase';
 
 export const WholesaleModal: React.FC = () => {
   const { isWholesaleOpen, setIsWholesaleOpen } = useUI();
+  const [submission, setSubmission] = useState<'idle' | 'saving' | 'error'>('idle');
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [formData, setFormData] = useState({
     businessName: '',
@@ -35,9 +36,13 @@ export const WholesaleModal: React.FC = () => {
 
   if (!isWholesaleOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    void pushToRealtimeDb('storefront/wholesale_inquiries', { ...formData });
+    if (submission === 'saving') return;
+    setSubmission('saving');
+    const result = await pushToRealtimeDb('storefront/wholesale_inquiries', { ...formData });
+    setSubmission(result.ok ? 'idle' : 'error');
+    if (!result.ok) return;
     setIsSubmitted(true);
   };
 
@@ -212,12 +217,17 @@ export const WholesaleModal: React.FC = () => {
                 </div>
 
                 <div className="pt-2">
+                  {submission === 'error' && (
+                    <p role="alert" className="mb-2 text-sm text-amber-200">Could not save your enquiry. Check your details and try again.</p>
+                  )}
                   <button
                     type="submit"
+                    disabled={submission === 'saving'}
+                    aria-busy={submission === 'saving'}
                     className="w-full py-4 rounded-full bg-bucks-orange hover:bg-bucks-cream hover:text-bucks-dark text-bucks-dark font-mono font-bold text-xs uppercase tracking-widest flex items-center justify-center gap-2 shadow-2xl transition-all active:scale-98"
                   >
                     <Send className="w-4 h-4" />
-                    <RollingText text="SUBMIT WHOLESALE APPLICATION" />
+                    {submission === 'saving' ? 'SAVING…' : <RollingText text="SUBMIT WHOLESALE APPLICATION" />}
                   </button>
                 </div>
               </form>

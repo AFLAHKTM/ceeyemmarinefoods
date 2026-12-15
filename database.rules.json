@@ -1,0 +1,152 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "storefront": {
+      "newsletter": {
+        "$id": {
+          ".write": "!data.exists() && newData.exists() && $id.matches(/^[-_a-zA-Z0-9]{20}$/)",
+          ".validate": "newData.hasChildren(['email', 'createdAt'])",
+          "email": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 254 && newData.val().matches(/^[^ @]+@[^ @]+[.][^ @]+$/)"
+          },
+          "createdAt": {
+            ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[.][0-9]{3}Z$/)"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "wholesale_inquiries": {
+        "$id": {
+          ".write": "!data.exists() && newData.exists() && $id.matches(/^[-_a-zA-Z0-9]{20}$/)",
+          ".validate": "newData.hasChildren(['businessName', 'contactName', 'email', 'phone', 'businessType', 'estimatedMonthlyKg', 'city', 'createdAt'])",
+          "businessName": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 160"
+          },
+          "contactName": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 120"
+          },
+          "email": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 254 && newData.val().matches(/^[^ @]+@[^ @]+[.][^ @]+$/)"
+          },
+          "phone": {
+            ".validate": "newData.isString() && newData.val().length >= 6 && newData.val().length <= 30"
+          },
+          "businessType": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 64"
+          },
+          "estimatedMonthlyKg": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 50"
+          },
+          "city": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 120"
+          },
+          "notes": {
+            ".validate": "newData.isString() && newData.val().length <= 2000"
+          },
+          "createdAt": {
+            ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[.][0-9]{3}Z$/)"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "orders": {
+        "$id": {
+          ".write": "!data.exists() && newData.exists() && $id.matches(/^[-_a-zA-Z0-9]{20}$/)",
+          ".validate": "newData.hasChildren(['orderNumber', 'customer', 'subtotal', 'status', 'createdAt']) && (newData.hasChild('items') || newData.hasChild('bundles'))",
+          "orderNumber": {
+            ".validate": "newData.isString() && newData.val().matches(/^CYM-[0-9]{6}$/)"
+          },
+          "customer": {
+            ".validate": "newData.hasChildren(['name', 'phone', 'street', 'city', 'pincode', 'deliverySlot', 'paymentMethod'])",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 120"
+            },
+            "phone": {
+              ".validate": "newData.isString() && newData.val().length >= 6 && newData.val().length <= 30"
+            },
+            "street": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 500"
+            },
+            "city": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 150"
+            },
+            "pincode": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 12"
+            },
+            "deliverySlot": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 120"
+            },
+            "paymentMethod": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 100"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "items": {
+            ".validate": "newData.hasChild('0')",
+            "$index": {
+              ".validate": "$index.matches(/^(0|[1-9][0-9]?)$/) && newData.hasChildren(['productId', 'name', 'weight', 'quantity', 'unitPrice'])",
+              "productId": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 120"
+              },
+              "name": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200"
+              },
+              "weight": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 100"
+              },
+              "quantity": {
+                ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 1000 && newData.val() % 1 === 0"
+              },
+              "unitPrice": {
+                ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 1000000 && newData.val() % 1 === 0"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          "bundles": {
+            ".validate": "newData.hasChild('0')",
+            "$index": {
+              ".validate": "$index.matches(/^(0|[1-9][0-9]?)$/) && newData.hasChildren(['id', 'name', 'price', 'quantity'])",
+              "id": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 120"
+              },
+              "name": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200"
+              },
+              "price": {
+                ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 1000000 && newData.val() % 1 === 0"
+              },
+              "quantity": {
+                ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 1000 && newData.val() % 1 === 0"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          "subtotal": {
+            ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 100000000 && newData.val() % 1 === 0"
+          },
+          "status": {
+            ".validate": "newData.val() === 'pending_cold_dispatch'"
+          },
+          "createdAt": {
+            ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[.][0-9]{3}Z$/)"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    }
+  }
+}

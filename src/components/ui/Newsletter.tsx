@@ -7,13 +7,18 @@ import { RollingText } from '../motion/RollingText';
 import { pushToRealtimeDb } from '../../lib/firebase';
 
 export const Newsletter: React.FC = () => {
+  const [submission, setSubmission] = useState<'idle' | 'saving' | 'error'>('idle');
   const [email, setEmail] = useState('');
   const [isSubscribed, setIsSubscribed] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submission === 'saving') return;
     if (email) {
-      void pushToRealtimeDb('storefront/newsletter', { email });
+      setSubmission('saving');
+      const result = await pushToRealtimeDb('storefront/newsletter', { email });
+      setSubmission(result.ok ? 'idle' : 'error');
+      if (!result.ok) return;
       setIsSubscribed(true);
     }
   };
@@ -41,6 +46,9 @@ export const Newsletter: React.FC = () => {
         </p>
 
         <div className="mt-8 max-w-md mx-auto">
+          {submission === 'error' && (
+            <p role="alert" className="mb-2 text-sm text-amber-200">Could not save your subscription. Check your email and try again.</p>
+          )}
           {!isSubscribed ? (
             <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-2 font-mono">
               <div className="relative flex-1">
@@ -57,16 +65,18 @@ export const Newsletter: React.FC = () => {
 
               <button
                 type="submit"
+                disabled={submission === 'saving'}
+                aria-busy={submission === 'saving'}
                 className="group px-8 py-4 rounded-full bg-bucks-orange hover:bg-bucks-cream hover:text-bucks-dark text-bucks-dark font-mono font-bold text-xs uppercase tracking-widest transition-all shadow-2xl active:scale-95 flex items-center justify-center gap-2"
               >
-                <RollingText text="JOIN CEEYEM" />
+                {submission === 'saving' ? 'SAVING…' : <RollingText text="JOIN CEEYEM" />}
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </button>
             </form>
           ) : (
             <div className="p-4 rounded-2xl bg-emerald-950/60 border border-emerald-500/30 text-emerald-300 text-xs flex items-center justify-center gap-2 font-mono">
               <Check className="w-4 h-4" />
-              <span>Welcome to the current! We've dispatched your welcome perk to {email}.</span>
+              <span>You’re subscribed with {email}.</span>
             </div>
           )}
         </div>

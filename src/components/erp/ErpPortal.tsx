@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
+import { DatabaseAccessNotice } from '../DatabaseAccessNotice';
 import {
   LayoutGrid,
   ShoppingBag,
@@ -16,7 +17,6 @@ import {
   Sun,
   Moon,
   Cloud,
-  CloudOff,
 } from 'lucide-react';
 import { ErpTab, TimeframeFilter, CashType } from '../../types/erp';
 import { useErpStore, isWithinTimeframe } from './useErpStore';
@@ -219,6 +219,10 @@ export const ErpPortal: React.FC = () => {
   ];
 
   const activeTabMeta = tabs.find((tItem) => tItem.id === activeTab) || tabs[0];
+
+  if (firebaseStatus !== 'connected') {
+    return <DatabaseAccessNotice status={firebaseStatus} />;
+  }
 
   return (
     <div className={`min-h-screen flex font-sans transition-colors duration-200 ${t.pageBg}`}>
@@ -446,45 +450,14 @@ export const ErpPortal: React.FC = () => {
                 ))}
               </div>
 
-              {/* Firebase Realtime Sync Pill */}
               <span
-                title={
-                  firebaseStatus === 'connected'
-                    ? 'Synced with Firebase Realtime Database (ceeyemmarinefood)'
-                    : firebaseStatus === 'permission_denied'
-                    ? 'Firebase RTDB rules are locked — update Realtime Database Rules to enable cloud sync'
-                    : firebaseStatus === 'connecting'
-                    ? 'Connecting to Firebase Realtime Database...'
-                    : 'Offline (using local browser cache)'
-                }
+                title="Connected to Firebase Realtime Database"
                 className={`h-9 px-2.5 rounded-xl flex items-center gap-1.5 text-[11px] font-semibold border ${
-                  firebaseStatus === 'connected'
-                    ? isDark
-                      ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
-                      : 'bg-emerald-50 border-emerald-200 text-emerald-700'
-                    : firebaseStatus === 'permission_denied'
-                    ? isDark
-                      ? 'bg-amber-500/10 border-amber-500/30 text-amber-400'
-                      : 'bg-amber-50 border-amber-200 text-amber-700'
-                    : isDark
-                    ? 'bg-[#141519] border-white/[0.08] text-[#9E9990]'
-                    : 'bg-white border-slate-200 text-slate-500'
+                  isDark ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400' : 'bg-emerald-50 border-emerald-200 text-emerald-700'
                 }`}
               >
-                {firebaseStatus === 'connected' ? (
-                  <Cloud className="w-3.5 h-3.5 shrink-0" />
-                ) : (
-                  <CloudOff className="w-3.5 h-3.5 shrink-0" />
-                )}
-                <span className="hidden md:inline">
-                  {firebaseStatus === 'connected'
-                    ? 'Firebase Live'
-                    : firebaseStatus === 'permission_denied'
-                    ? 'DB Locked'
-                    : firebaseStatus === 'connecting'
-                    ? 'Syncing'
-                    : 'Local'}
-                </span>
+                <Cloud className="w-3.5 h-3.5 shrink-0" />
+                <span className="hidden md:inline">Firebase Live</span>
               </span>
 
               {/* Quick Light / Dark Theme Switcher Button */}
